@@ -60,6 +60,14 @@ lib/
 - Linkuri directe către etape: `/#etapa-3-5`, `/#etapa-5-7`, `/#etapa-7-11`, `/#etapa-11-15`.
 - Notă discretă: informațiile sunt orientative și nu înlocuiesc sfatul specialistului.
 
+## Publicare temporară pe GitHub Pages
+
+Până la activarea contului Vercel, site-ul e publicat ca export static pe GitHub Pages:
+https://elenapislaru36-create.github.io/copilarie-echilibrata/
+
+- `npm run deploy:pages` — construiește exportul static (`GITHUB_PAGES=1`, sub-calea `/copilarie-echilibrata`) și îl împinge pe ramura `gh-pages`. Rulați-l după fiecare modificare publicată pe `main`.
+- Setarea e activă doar cu `GITHUB_PAGES=1`; build-ul obișnuit și Vercel nu sunt afectate.
+
 ## Deploy pe Vercel
 
 1. Urcați proiectul într-un repository Git (GitHub, GitLab sau Bitbucket).
