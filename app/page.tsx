@@ -7,12 +7,13 @@ import { Header } from "@/components/Header";
 import { Hero } from "@/components/Hero";
 import { Pillars } from "@/components/Pillars";
 import { Principles } from "@/components/Principles";
+import { Sources } from "@/components/Sources";
 import { StageExplorer } from "@/components/StageExplorer";
 import { StageProvider } from "@/components/StageProvider";
 import { defaultLocale, getDictionary } from "@/lib/i18n";
 
 export default function HomePage() {
-  const { meta, ui, stages, categories, principles, faq } = getDictionary(defaultLocale);
+  const { meta, ui, stages, categories, principles, faq, sources } = getDictionary(defaultLocale);
 
   return (
     <>
@@ -36,6 +37,7 @@ export default function HomePage() {
           <DailyChecklist copy={ui.checklist} stages={stages} />
         </StageProvider>
         <Faq copy={ui.faq} items={faq} />
+        <Sources copy={ui.sources} items={sources} />
         <Disclaimer copy={ui.disclaimer} />
       </main>
       <Footer siteName={meta.siteName} copy={ui.footer} nav={ui.nav} stages={stages} />

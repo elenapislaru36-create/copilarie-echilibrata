@@ -55,6 +55,8 @@ lib/
 - Cei 4 piloni: Educație, Alimentație, Lectură și cărți, Timp la ecrane și echilibru zilnic.
 - Principii-cheie.
 - Explorator pe etape: taburi accesibile (tastatură), repere rapide (somn, mișcare, ecrane, lectură), filtru pe categorii.
+- Pe fiecare etapă: nutrienți-cheie, alimente de limitat și 3 rețete simple (carduri expandabile), recomandări concrete de cărți pe „rafturi” expandabile, repere de timp la ecrane (divertisment vs. școală) și trimiteri la ghidurile pe care se bazează.
+- Secțiunea „Surse și standarde de referință” (`#surse`): OMS, AAP, UNICEF/UNESCO, Farfuria sănătoasă pentru copii (Harvard), cu linkuri la documentele originale (`content/ro/sources.ts`).
 - Checklist zilnic pe etape, cu progres; se salvează în `localStorage` și se resetează automat în fiecare zi.
 - FAQ cu filtru pe teme.
 - Linkuri directe către etape: `/#etapa-3-5`, `/#etapa-5-7`, `/#etapa-7-11`, `/#etapa-11-15`.

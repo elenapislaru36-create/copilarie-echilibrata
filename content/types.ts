@@ -24,10 +24,58 @@ export interface ContentGroup {
   items: string[];
 }
 
+export interface Nutrient {
+  name: string;
+  why: string;
+  sources: string;
+}
+
+export interface Recipe {
+  title: string;
+  description: string;
+  /** Ex.: „25 de minute” */
+  time: string;
+  /** Ex.: „12 brioșe” */
+  yield: string;
+  ingredients: string[];
+  steps: string[];
+  note?: string;
+}
+
+export interface NutritionDetails {
+  nutrients: Nutrient[];
+  limit: string[];
+  recipes: Recipe[];
+}
+
+export interface Book {
+  title: string;
+  author: string;
+  note: string;
+}
+
+export interface BookShelf {
+  title: string;
+  books: Book[];
+}
+
+export interface ScreenGuide {
+  label: string;
+  value: string;
+}
+
 export interface CategoryContent {
   intro: string;
   groups: ContentGroup[];
   tip: string;
+  /** Reperele pe care se sprijină categoria (afișate discret, cu link spre „Surse”). */
+  basedOn?: string;
+  /** Doar la „nutrition”: nutrienți-cheie, de limitat, rețete. */
+  nutrition?: NutritionDetails;
+  /** Doar la „reading”: recomandări concrete de cărți. */
+  books?: BookShelf[];
+  /** Doar la „screens”: repere de timp (divertisment vs. școală etc.). */
+  screenTime?: ScreenGuide[];
 }
 
 export interface GlanceItem {
@@ -76,6 +124,20 @@ export interface FaqItem {
   tags: FaqTag[];
 }
 
+export interface SourceLink {
+  label: string;
+  url: string;
+}
+
+export interface SourceItem {
+  org: string;
+  /** Prescurtarea afișată în insignă: OMS, AAP… */
+  short: string;
+  title: string;
+  points: string[];
+  links: SourceLink[];
+}
+
 export interface SectionCopy {
   eyebrow: string;
   title: string;
@@ -113,6 +175,25 @@ export interface UiCopy {
     filterGroupLabel: string;
     all: string;
     tipLabel: string;
+    basedOnLabel: string;
+    sourcesLink: string;
+    nutrientsTitle: string;
+    nutrientSourcesLabel: string;
+    limitTitle: string;
+    recipesTitle: string;
+    recipesLead: string;
+    ingredientsTitle: string;
+    stepsTitle: string;
+    booksTitle: string;
+    booksLead: string;
+    /** Șablon: {count} se înlocuiește. */
+    booksCount: string;
+    booksNote: string;
+    screenTimeTitle: string;
+  };
+  sources: SectionCopy & {
+    linksLabel: string;
+    note: string;
   };
   checklist: SectionCopy & {
     tabsLabel: string;
@@ -158,4 +239,5 @@ export interface Dictionary {
   categories: CategoryMeta[];
   principles: Principle[];
   faq: FaqItem[];
+  sources: SourceItem[];
 }

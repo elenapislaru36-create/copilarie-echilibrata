@@ -42,6 +42,14 @@ export const faq: FaqItem[] = [
     ],
   },
   {
+    question: "Se socotesc și ecranele pentru teme în timpul zilnic de ecran?",
+    tags: ["screens", "education"],
+    answer: [
+      "Reperele orientative de pe site (de exemplu, cel mult 2 ore pe zi la școlari) se referă la ecranele pentru divertisment: jocuri, desene, clipuri, rețele sociale. Timpul folosit pentru teme și proiecte școlare se socotește separat, pentru că are alt scop.",
+      "Contează însă și el pentru ochi, postură și somn: pauze de mișcare după 30–45 de minute, privit în depărtare, notificările oprite în timpul lucrului și fără ecrane în ultima oră înainte de culcare. Dacă „temele” se amestecă des cu jocurile sau cu rețelele sociale, merită stabilite reguli clare împreună.",
+    ],
+  },
+  {
     question: "Când este momentul potrivit pentru primul telefon?",
     tags: ["screens"],
     answer: [
@@ -61,7 +69,8 @@ export const faq: FaqItem[] = [
     question: "Cât somn îi trebuie copilului și cum îl ajutăm să adoarmă?",
     tags: ["sleep"],
     answer: [
-      "Orientativ: 10–13 ore la 3–5 ani (inclusiv somnul de zi), 9–12 ore la 6–12 ani și 8–10 ore la adolescenți. O rutină de seară previzibilă (baie, pijama, poveste), aceeași oră de culcare și în weekend (cu mici abateri), lumina slabă și lipsa ecranelor cu o oră înainte de somn fac adormirea mai ușoară.",
+      "Orientativ, pe etapele de pe acest site: 3–5 ani: 10–13 ore, inclusiv somnul de zi. 5–7 ani: 10–13 ore la 5 ani și 9–12 ore de la 6 ani. 7–11 ani: 9–12 ore. 11–15 ani: 9–12 ore până la 12 ani și 8–10 ore de la 13 ani. Intervalele urmează recomandările Academiei Americane de Medicina Somnului, susținute de Academia Americană de Pediatrie, și ghidul OMS pentru copiii mici.",
+      "O rutină de seară previzibilă (baie, pijama, poveste), aceeași oră de culcare și în weekend (cu mici abateri), lumina slabă și lipsa ecranelor cu o oră înainte de somn fac adormirea mai ușoară.",
       "Sforăitul constant, trezirile foarte dese sau somnolența accentuată în timpul zilei merită discutate cu medicul.",
     ],
   },
