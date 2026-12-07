@@ -262,8 +262,8 @@ export interface AdminCopy {
     lead: string;
     filterLabel: string;
     all: string;
-    /** Șablon: {count} */
-    count: string;
+    /** Șabloane cu {count}, alese după regulile de plural (Intl.PluralRules) */
+    count: { one: string; few: string; other: string };
     empty: string;
     emptyFiltered: string;
     columns: { date: string; name: string; phone: string; comment: string; status: string };

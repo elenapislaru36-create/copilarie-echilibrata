@@ -22,7 +22,7 @@ export const admin: AdminCopy = {
     lead: "Cererile trimise prin formularul de pe site, cele mai noi primele.",
     filterLabel: "Filtrează după status",
     all: "Toate",
-    count: "{count} cereri",
+    count: { one: "{count} cerere", few: "{count} cereri", other: "{count} de cereri" },
     empty: "Încă nu există cereri.",
     emptyFiltered: "Nu există cereri cu acest status.",
     columns: { date: "Primită", name: "Nume", phone: "Telefon", comment: "Comentariu", status: "Status" },

@@ -61,6 +61,14 @@ drop policy if exists "Admins can see their own admin row" on public.admins;
 create policy "Admins can see their own admin row" on public.admins
   for select to authenticated using (user_id = (select auth.uid()));
 
+-- Drepturi explicite: proiectele noi Supabase pot să nu le mai dea automat
+-- tabelelor noi. Vizitatorii fără logare (anon) nu primesc nimic.
+revoke all on public.requests, public.admins from anon;
+grant select, update on public.requests to authenticated;
+grant select on public.admins to authenticated;
+grant all on public.requests, public.admins to service_role;
+grant execute on function public.is_admin() to authenticated;
+
 -- Nu există politică de INSERT pentru public: cererile noi se salvează doar
 -- de pe server (ruta /api/cereri), cu cheia secretă din setările Vercel.
 -- Vizitatorii fără logare nu pot citi nimic.

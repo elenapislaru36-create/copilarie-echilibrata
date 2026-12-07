@@ -54,7 +54,11 @@ export default async function AdminRequestsPage({
           <h1>{admin.list.title}</h1>
           <p className="admin-lead">{admin.list.lead}</p>
         </div>
-        <p className="admin-count">{format(admin.list.count, { count: rows.length })}</p>
+        <p className="admin-count">{format(
+            admin.list.count[new Intl.PluralRules(defaultLocale).select(rows.length) as "one" | "few" | "other"] ??
+              admin.list.count.other,
+            { count: rows.length },
+          )}</p>
       </div>
 
       <nav className="filter" aria-label={admin.list.filterLabel}>
