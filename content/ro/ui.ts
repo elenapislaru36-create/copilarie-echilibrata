@@ -12,6 +12,7 @@ export const ui: UiCopy = {
     { href: "#etape", label: "Etape" },
     { href: "#rutina", label: "Rutina zilnică" },
     { href: "#intrebari", label: "Întrebări" },
+    { href: "#cerere", label: "Consultație" },
     { href: "#surse", label: "Surse" },
   ],
   hero: {
@@ -103,6 +104,61 @@ export const ui: UiCopy = {
       screens: "Ecrane",
       sleep: "Somn și rutină",
     },
+  },
+  request: {
+    eyebrow: "Consultație",
+    title: "Aveți o întrebare despre copilul dumneavoastră?",
+    lead: "Lăsați-ne numele, telefonul și câteva cuvinte despre situație. Vă sunăm pentru o discuție scurtă și vă sugerăm pașii potriviți vârstei copilului.",
+    fields: {
+      name: { label: "Numele dumneavoastră", placeholder: "de exemplu, Ana Popescu", hint: "" },
+      phone: { label: "Telefon", placeholder: "+373 69 123 456", hint: "Doar ca să vă putem suna înapoi." },
+      comment: {
+        label: "Comentariu",
+        placeholder: "Vârsta copilului și ce vă preocupă: somnul, mâncarea, ecranele, școala…",
+        hint: "",
+      },
+    },
+    errors: {
+      name: {
+        required: "Scrieți numele dumneavoastră.",
+        tooShort: "Numele trebuie să aibă cel puțin 2 litere.",
+        tooLong: "Numele este prea lung (cel mult 80 de caractere).",
+        invalid: "Folosiți doar litere, spații sau cratimă.",
+      },
+      phone: {
+        required: "Scrieți numărul de telefon.",
+        tooShort: "Numărul pare prea scurt: verificați cifrele.",
+        tooLong: "Numărul pare prea lung: verificați cifrele.",
+        invalid: "Folosiți doar cifre, spații și, la început, semnul +.",
+      },
+      comment: {
+        required: "Scrieți câteva cuvinte despre întrebarea dumneavoastră.",
+        tooShort: "Scrieți puțin mai mult (cel puțin 5 caractere).",
+        tooLong: "Comentariul este prea lung (cel mult 1000 de caractere).",
+        invalid: "Verificați textul comentariului.",
+      },
+    },
+    errorSummary: "Verificați câmpurile marcate mai jos.",
+    serverErrors: {
+      notConfigured: "Formularul nu este încă activ. Vă rugăm să reveniți puțin mai târziu.",
+      server: "Nu am reușit să trimitem cererea. Încercați din nou peste câteva minute.",
+      network: "Se pare că nu există conexiune la internet. Verificați conexiunea și încercați din nou.",
+    },
+    submit: "Trimiteți cererea",
+    submitting: "Se trimite…",
+    privacy: "Datele sunt folosite doar ca să vă contactăm în legătură cu această cerere și nu sunt transmise altcuiva.",
+    honeypotLabel: "Nu completați acest câmp",
+    success: {
+      title: "Mulțumim, cererea a fost trimisă!",
+      text: "Am primit mesajul dumneavoastră și vă contactăm în curând la numărul indicat.",
+      again: "Trimiteți o altă cerere",
+    },
+    asideTitle: "Cum decurge",
+    asidePoints: [
+      "Completați formularul: durează un minut.",
+      "Primim cererea imediat și vă sunăm în zilele lucrătoare.",
+      "Discutăm situația și reperele potrivite vârstei copilului.",
+    ],
   },
   disclaimer: {
     title: "O notă importantă",

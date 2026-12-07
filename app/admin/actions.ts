@@ -1,0 +1,55 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { getAdminSession } from "@/lib/admin-auth";
+import { isRequestStatus } from "@/lib/requests";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+
+export type LoginState = { error: "invalid" | "notAdmin" | "notConfigured" | null };
+
+export async function signIn(_prev: LoginState, formData: FormData): Promise<LoginState> {
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) return { error: "notConfigured" };
+
+  const email = String(formData.get("email") ?? "").trim();
+  const password = String(formData.get("password") ?? "");
+  if (!email || !password) return { error: "invalid" };
+
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) return { error: "invalid" };
+
+  const session = await getAdminSession();
+  if (session.status !== "admin") {
+    await supabase.auth.signOut();
+    return { error: "notAdmin" };
+  }
+
+  redirect("/admin");
+}
+
+export async function signOut() {
+  const supabase = await createSupabaseServerClient();
+  await supabase?.auth.signOut();
+  redirect("/admin/login");
+}
+
+export type StatusState = { result: "saved" | "error" | null };
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export async function updateStatus(_prev: StatusState, formData: FormData): Promise<StatusState> {
+  const id = String(formData.get("id") ?? "");
+  const status = formData.get("status");
+  if (!UUID.test(id) || !isRequestStatus(status)) return { result: "error" };
+
+  const session = await getAdminSession();
+  if (session.status !== "admin") redirect("/admin/login");
+
+  const { error } = await session.supabase.from("requests").update({ status }).eq("id", id);
+  if (error) return { result: "error" };
+
+  revalidatePath("/admin");
+  revalidatePath(`/admin/cereri/${id}`);
+  return { result: "saved" };
+}

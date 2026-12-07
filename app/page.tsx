@@ -7,6 +7,7 @@ import { Header } from "@/components/Header";
 import { Hero } from "@/components/Hero";
 import { Pillars } from "@/components/Pillars";
 import { Principles } from "@/components/Principles";
+import { RequestForm } from "@/components/RequestForm";
 import { Sources } from "@/components/Sources";
 import { StageExplorer } from "@/components/StageExplorer";
 import { StageProvider } from "@/components/StageProvider";
@@ -37,6 +38,7 @@ export default function HomePage() {
           <DailyChecklist copy={ui.checklist} stages={stages} />
         </StageProvider>
         <Faq copy={ui.faq} items={faq} />
+        <RequestForm copy={ui.request} />
         <Sources copy={ui.sources} items={sources} />
         <Disclaimer copy={ui.disclaimer} />
       </main>

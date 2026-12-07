@@ -1,6 +1,7 @@
 import type { Dictionary } from "@/content/types";
 import { categories } from "./categories";
 import { faq } from "./faq";
+import { admin } from "./admin";
 import { principles } from "./principles";
 import { sources } from "./sources";
 import { stages } from "./stages";
@@ -20,4 +21,5 @@ export const ro: Dictionary = {
   principles,
   faq,
   sources,
+  admin,
 };

@@ -8,9 +8,10 @@ Landing despre educația și dezvoltarea armonioasă a copiilor de **3–15 ani*
 | --- | --- | --- |
 | Framework | **Next.js** (App Router) + **React** + **TypeScript** | iterația 1 |
 | Stiluri | CSS simplu (`app/globals.css`), fonturi prin `next/font` (Fraunces, Nunito) | iterația 1 |
-| Hosting | **Vercel** (fără configurare specială) | iterația 1 |
+| Hosting | **Vercel** (variabile de mediu pentru Supabase și Telegram) | iterația 2 |
 | Conținut | Fișiere TypeScript pe limbi (`content/ro/`) | iterația 1 |
-| Bază de date | **Supabase** (`@supabase/supabase-js`, client în `lib/supabase/client.ts`) | prevăzut, **nefolosit** încă |
+| Bază de date și logare | **Supabase**: tabelul `requests`, RLS, Supabase Auth pentru `/admin` (`@supabase/ssr`) | iterația 2 |
+| Notificări | **Telegram Bot API**, trimis de pe server (`lib/telegram.ts`) | iterația 2 |
 | Limbi | Română acum; **engleză** în iterația următoare | structura e pregătită |
 
 ## Pornire locală
@@ -44,12 +45,19 @@ content/
 lib/
   i18n.ts           alegerea dicționarului pe limbă
   format.ts         șabloane de tipul "{done} din {total}"
-  supabase/client.ts  clientul Supabase (iterația 2)
+  requests.ts       validarea cererilor (aceeași în browser și pe server)
+  telegram.ts       mesajul trimis pe Telegram
+  admin-auth.ts     verificarea administratorului
+  supabase/         clienți Supabase: server (sesiune) și secret (doar server)
+app/api/cereri/     ruta care primește cererile din formular
+app/admin/          panoul admin: logare, listă, detalii cerere
+proxy.ts            reîmprospătează sesiunea de logare pentru /admin
+supabase/schema.sql tabelele, regulile RLS și administratorii
 ```
 
 **Textul se editează doar în `content/ro/`.** Componentele nu conțin text fix.
 
-## Funcționalități (iterația 1)
+## Funcționalități
 
 - Hero și selector rapid de vârstă (carduri care deschid etapa dorită).
 - Cei 4 piloni: Educație, Alimentație, Lectură și cărți, Timp la ecrane și echilibru zilnic.
@@ -62,37 +70,31 @@ lib/
 - Linkuri directe către etape: `/#etapa-3-5`, `/#etapa-5-7`, `/#etapa-7-11`, `/#etapa-11-15`.
 - Notă discretă: informațiile sunt orientative și nu înlocuiesc sfatul specialistului.
 
-## Publicare temporară pe GitHub Pages
+## Cereri, panou admin și Telegram (iterația 2)
 
-Până la activarea contului Vercel, site-ul e publicat ca export static pe GitHub Pages:
-https://elenapislaru36-create.github.io/copilarie-echilibrata/
+- Formular „Consultație” (`#cerere`): nume, telefon, comentariu; validare în browser și pe server; câmp-capcană anti-spam; mesaj de confirmare.
+- `POST /api/cereri` salvează cererea în Supabase (cu cheia secretă, doar pe server) și trimite mesaj pe Telegram.
+- `/admin`: logare cu email și parolă (Supabase Auth); doar utilizatorii din tabelul `admins` văd cererile (RLS). Listă cu cele mai noi sus, filtru după status, pagina cererii cu schimbarea statusului (nouă / în lucru / închisă).
 
-- `npm run deploy:pages` — construiește exportul static (`GITHUB_PAGES=1`, sub-calea `/copilarie-echilibrata`) și îl împinge pe ramura `gh-pages`. Rulați-l după fiecare modificare publicată pe `main`.
-- Setarea e activă doar cu `GITHUB_PAGES=1`; build-ul obișnuit și Vercel nu sunt afectate.
+### Configurare
+
+1. **Supabase**: creați un proiect, apoi în *SQL Editor* rulați tot fișierul `supabase/schema.sql`.
+2. În *Authentication → Users → Add user* creați administratorul (email + parolă) și rulați comanda `insert into public.admins …` de la finalul `schema.sql`. Recomandat: în *Authentication → Sign In / Providers* dezactivați înregistrarea liberă (*Allow new users to sign up*).
+3. **Telegram**: creați un bot la @BotFather (`/newbot`), scrieți-i un mesaj, apoi aflați `chat_id` din `https://api.telegram.org/bot<TOKEN>/getUpdates`.
+4. **Variabile de mediu** (lista în `.env.example`): local în `.env.local` (ignorat de git), pe Vercel în *Settings → Environment Variables*. Valorile reale nu se pun niciodată în cod.
 
 ## Deploy pe Vercel
 
-1. Urcați proiectul într-un repository Git (GitHub, GitLab sau Bitbucket).
-2. În Vercel: **Add New → Project**, importați repository-ul.
-3. Framework-ul este detectat automat (Next.js); nu trebuie schimbat nimic.
-4. **Deploy.** Fiecare push în ramura principală publică automat o versiune nouă.
+1. În Vercel: **Add New → Project**, importați repository-ul de pe GitHub.
+2. Adăugați cele 5 variabile din `.env.example` în *Environment Variables*.
+3. **Deploy.** Fiecare push în `main` publică automat o versiune nouă.
 
-În iterația 1 nu sunt necesare variabile de mediu.
+> Versiunea veche, statică, de pe GitHub Pages (https://elenapislaru36-create.github.io/copilarie-echilibrata/) nu mai este actualizată: formularul și panoul admin au nevoie de server.
 
-## Supabase (iterația 2)
-
-Clientul există deja, dar nu este importat nicăieri, iar site-ul funcționează fără el.
-
-1. Creați un proiect în Supabase.
-2. Copiați `.env.example` în `.env.local` și completați `NEXT_PUBLIC_SUPABASE_URL` și `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (Project Settings → API).
-3. Pe Vercel adăugați aceleași variabile în **Settings → Environment Variables** (sau folosiți integrarea oficială Supabase din Vercel Marketplace).
-4. Folosiți `getSupabaseClient()` din `lib/supabase/client.ts` (returnează `null` dacă variabilele lipsesc).
-
-Idei pentru iterația 2:
+## Idei pentru mai departe
 
 - conturi pentru părinți și salvarea checklist-ului în cont, în locul `localStorage`;
-- conținutul (etape, FAQ) mutat în tabele; tipurile din `content/types.ts` sunt gândite ca schemă de pornire;
-- abonare la newsletter și formular de întrebări de la părinți.
+- conținutul (etape, FAQ) mutat în tabele; tipurile din `content/types.ts` sunt gândite ca schemă de pornire.
 
 ## Adăugarea limbii engleze
 

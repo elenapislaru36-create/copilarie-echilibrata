@@ -1,4 +1,5 @@
 import type { IconName } from "@/components/Icon";
+import type { FieldErrorCode, RequestField, RequestStatus } from "@/lib/requests";
 
 /*
  * Tipurile conținutului. Fiecare limbă (content/ro, mai târziu content/en)
@@ -214,6 +215,19 @@ export interface UiCopy {
     all: string;
     tagLabels: Record<FaqTag, string>;
   };
+  request: SectionCopy & {
+    fields: Record<RequestField, { label: string; placeholder: string; hint: string }>;
+    errors: Record<RequestField, Record<FieldErrorCode, string>>;
+    errorSummary: string;
+    serverErrors: { notConfigured: string; server: string; network: string };
+    submit: string;
+    submitting: string;
+    privacy: string;
+    honeypotLabel: string;
+    success: { title: string; text: string; again: string };
+    asideTitle: string;
+    asidePoints: string[];
+  };
   disclaimer: {
     title: string;
     text: string;
@@ -224,6 +238,54 @@ export interface UiCopy {
     sectionsTitle: string;
     note: string;
     rights: string;
+  };
+}
+
+export interface AdminCopy {
+  metaTitle: string;
+  brandSuffix: string;
+  backToSite: string;
+  logout: string;
+  notConfigured: string;
+  login: {
+    title: string;
+    lead: string;
+    email: string;
+    password: string;
+    submit: string;
+    submitting: string;
+    invalid: string;
+    notAdmin: string;
+  };
+  list: {
+    title: string;
+    lead: string;
+    filterLabel: string;
+    all: string;
+    /** Șablon: {count} */
+    count: string;
+    empty: string;
+    emptyFiltered: string;
+    columns: { date: string; name: string; phone: string; comment: string; status: string };
+    open: string;
+    loadError: string;
+  };
+  statusLabels: Record<RequestStatus, string>;
+  detail: {
+    back: string;
+    title: string;
+    receivedAt: string;
+    updatedAt: string;
+    name: string;
+    phone: string;
+    comment: string;
+    status: string;
+    save: string;
+    saving: string;
+    saved: string;
+    saveError: string;
+    call: string;
+    notFound: string;
   };
 }
 
@@ -240,4 +302,5 @@ export interface Dictionary {
   principles: Principle[];
   faq: FaqItem[];
   sources: SourceItem[];
+  admin: AdminCopy;
 }

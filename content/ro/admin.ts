@@ -1,0 +1,53 @@
+import type { AdminCopy } from "@/content/types";
+
+export const admin: AdminCopy = {
+  metaTitle: "Panou admin · Cereri",
+  brandSuffix: "Panou admin",
+  backToSite: "Înapoi la site",
+  logout: "Ieșire",
+  notConfigured:
+    "Supabase nu este configurat. Adăugați variabilele NEXT_PUBLIC_SUPABASE_URL și NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY în setările Vercel (sau în .env.local pentru testare).",
+  login: {
+    title: "Intrare în panoul admin",
+    lead: "Cererile de pe site sunt vizibile doar pentru administratori.",
+    email: "Email",
+    password: "Parolă",
+    submit: "Intrare",
+    submitting: "Se verifică…",
+    invalid: "Emailul sau parola nu sunt corecte.",
+    notAdmin: "Acest cont nu are drept de administrator.",
+  },
+  list: {
+    title: "Cereri",
+    lead: "Cererile trimise prin formularul de pe site, cele mai noi primele.",
+    filterLabel: "Filtrează după status",
+    all: "Toate",
+    count: "{count} cereri",
+    empty: "Încă nu există cereri.",
+    emptyFiltered: "Nu există cereri cu acest status.",
+    columns: { date: "Primită", name: "Nume", phone: "Telefon", comment: "Comentariu", status: "Status" },
+    open: "Deschide",
+    loadError: "Nu am putut încărca cererile. Reîncărcați pagina.",
+  },
+  statusLabels: {
+    new: "Nouă",
+    in_progress: "În lucru",
+    closed: "Închisă",
+  },
+  detail: {
+    back: "Toate cererile",
+    title: "Cerere",
+    receivedAt: "Primită",
+    updatedAt: "Actualizată",
+    name: "Nume",
+    phone: "Telefon",
+    comment: "Comentariu",
+    status: "Status",
+    save: "Salvează statusul",
+    saving: "Se salvează…",
+    saved: "Statusul a fost salvat.",
+    saveError: "Nu am putut salva statusul. Încercați din nou.",
+    call: "Sună",
+    notFound: "Cererea nu a fost găsită.",
+  },
+};
