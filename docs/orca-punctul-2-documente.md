@@ -3,6 +3,13 @@
 > Fișier scris pentru agentul din Orca. Citiți-l tot înainte de a scrie cod.
 > Proiectul: site-ul „Copilărie echilibrată” (consultații pentru părinții copiilor de 3–15 ani).
 
+> **Important (13.12.2026):** cheia `ANTHROPIC_API_KEY` **nu există încă** — Elena nu a pus încă credit în
+> Anthropic Console. Construiți tot codul acum, dar testați fără cheie: pagina trebuie să arate mesajul că
+> recunoașterea nu e configurată, iar restul (ecranul de verificare, salvarea, documentul original) trebuie să
+> poată fi verificat cu date introduse de mână. Recunoașterea reală o testăm când apare cheia.
+> Pentru asta: pe ecranul de verificare, dacă recunoașterea nu e disponibilă, administratorul poate completa
+> câmpurile singur, iar fotografia se salvează la fel ca original.
+
 ## 1. Ce trebuie construit (pe scurt)
 
 Administratorul fotografiază cu telefonul un **chestionar completat de mână de un părinte**
