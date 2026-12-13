@@ -260,6 +260,21 @@ export interface AdminCopy {
     invalid: string;
     notAdmin: string;
   };
+  password: {
+    link: string;
+    metaTitle: string;
+    title: string;
+    lead: string;
+    newPassword: string;
+    confirm: string;
+    hint: string;
+    submit: string;
+    submitting: string;
+    saved: string;
+    tooShort: string;
+    mismatch: string;
+    error: string;
+  };
   list: {
     title: string;
     lead: string;

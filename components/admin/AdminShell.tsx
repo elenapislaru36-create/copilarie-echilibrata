@@ -41,6 +41,9 @@ export function AdminShell({
             {userEmail && (
               <form action={signOut} className="admin-header__logout">
                 <span className="admin-header__user">{userEmail}</span>
+                <Link href="/admin/parola" className="admin-link">
+                  {copy.password.link}
+                </Link>
                 <button type="submit" className="btn btn--ghost btn--small">
                   {copy.logout}
                 </button>

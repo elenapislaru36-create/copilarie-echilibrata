@@ -34,6 +34,29 @@ export async function signOut() {
   redirect("/admin/login");
 }
 
+export type PasswordState = { result: "saved" | "tooShort" | "mismatch" | "error" | null };
+
+/** Ca în formular (components/admin/PasswordForm.tsx). */
+const PASSWORD_MIN = 10;
+
+export async function changePassword(_prev: PasswordState, formData: FormData): Promise<PasswordState> {
+  const password = String(formData.get("password") ?? "");
+  const confirm = String(formData.get("confirm") ?? "");
+  if (password.length < PASSWORD_MIN) return { result: "tooShort" };
+  if (password !== confirm) return { result: "mismatch" };
+
+  const session = await getAdminSession();
+  if (session.status !== "admin") redirect("/admin/login");
+
+  // Schimbă parola contului logat acum; Supabase o păstrează doar ca hash.
+  const { error } = await session.supabase.auth.updateUser({ password });
+  if (error) {
+    console.error("[admin] Parola nu a fost schimbată:", error.code ?? error.status, error.message);
+    return { result: "error" };
+  }
+  return { result: "saved" };
+}
+
 export type StatusState = { result: "saved" | "error" | null };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
