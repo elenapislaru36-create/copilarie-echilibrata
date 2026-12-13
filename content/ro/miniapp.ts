@@ -78,12 +78,12 @@ export const miniApp: MiniAppCopy = {
       cartoon: "Desen animat",
     },
     submit: "Desenează",
-    generating: "Desenăm… poate dura până la un minut.",
+    generating: "Desenăm… poate dura până la două minute.",
     left: "Mai puteți genera {n} din {max} azi.",
     errors: {
       prompt: "Scrieți ce să desenăm (3–200 de caractere).",
       dailyLimit:
-        "Ați folosit toate cele 5 ilustrații pentru azi. Reveniți mâine — limita se reînnoiește după 24 de ore.",
+        "Ați folosit toate cele 3 ilustrații pentru azi. Reveniți mâine — limita se reînnoiește după 24 de ore.",
       generation: "Nu am reușit să desenăm acum. Încercați din nou peste un minut — nu s-a consumat din limită.",
       server: "Nu am putut salva ilustrația. Încercați din nou peste un minut.",
     },

@@ -48,7 +48,7 @@ export type MiniAppImageStyle = (typeof MINIAPP_IMAGE_STYLES)[number];
 export const MINIAPP_IMAGE_PROMPT_MIN = 3;
 export const MINIAPP_IMAGE_PROMPT_MAX = 200;
 /** Câte ilustrații poate genera un utilizator Telegram în 24 de ore. */
-export const MINIAPP_IMAGES_PER_DAY = 5;
+export const MINIAPP_IMAGES_PER_DAY = 3;
 
 export const isMiniAppImageStyle = (value: unknown): value is MiniAppImageStyle =>
   typeof value === "string" && (MINIAPP_IMAGE_STYLES as readonly string[]).includes(value);

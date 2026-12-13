@@ -8,8 +8,8 @@ import type { MiniAppImageStyle } from "./miniapp";
 
 const ENDPOINT = "https://image.pollinations.ai/prompt/";
 const SIZE = 768;
-/** Cât așteptăm în total (cu tot cu reîncercări); funcția are maxDuration 60 s. */
-const TOTAL_MS = 52_000;
+/** Cât așteptăm în total (cu tot cu reîncercări); funcția are maxDuration 120 s. */
+const TOTAL_MS = 110_000;
 const MAX_BYTES = 4 * 1024 * 1024;
 
 /** Stilul se adaugă de server (în engleză, așa îl înțelege cel mai bine modelul). */

@@ -13,7 +13,7 @@ create table if not exists public.image_generations (
   created_at timestamptz not null default now()
 );
 
--- pentru istoria fiecărui utilizator și pentru limita de 5 pe zi
+-- pentru istoria fiecărui utilizator și pentru limita de 3 pe zi
 create index if not exists image_generations_user_idx on public.image_generations (telegram_user_id, created_at desc);
 
 -- 2. Securitate (RLS): vizitatorii nu văd nimic. Serverul scrie cu cheia secretă (ocolește RLS);

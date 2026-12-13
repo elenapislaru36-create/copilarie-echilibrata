@@ -12,8 +12,8 @@ import { IMAGES_BUCKET, countRecentImages, loadUserImages } from "@/lib/miniapp-
 import { createSupabaseSecretClient } from "@/lib/supabase/secret";
 import { getTelegramUser } from "@/lib/telegram-webapp";
 
-/** Generarea durează de obicei 5–20 de secunde; îi lăsăm funcției până la un minut. */
-export const maxDuration = 60;
+/** Generarea durează de obicei 5–20 de secunde; cu reîncercări, îi lăsăm funcției până la două minute. */
+export const maxDuration = 120;
 
 const EXTENSIONS = {
   "image/jpeg": "jpg",
@@ -23,7 +23,7 @@ const EXTENSIONS = {
 
 /**
  * Mini App: generează o ilustrație pentru copil.
- * 1) utilizatorul se ia DOAR din initData verificat; 2) limita: 5 în 24 de ore pentru fiecare utilizator;
+ * 1) utilizatorul se ia DOAR din initData verificat; 2) limita: 3 în 24 de ore pentru fiecare utilizator;
  * 3) modelul e apelat de pe server; 4) imaginea se salvează în Storage (privat) și în istoria lui.
  */
 export async function POST(request: Request) {
