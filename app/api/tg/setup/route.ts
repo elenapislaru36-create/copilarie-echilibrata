@@ -5,6 +5,8 @@ import { getAdminSession } from "@/lib/admin-auth";
  * Leagă Mini App de bot: pune butonul de meniu „Cerere” care deschide /tg.
  * Face același lucru ca @BotFather → Bot Settings → Menu Button, dar din site,
  * cu tokenul din variabilele de mediu (nu apare nicăieri în răspuns).
+ * Butonul se pune implicit pentru toți utilizatorii și, separat, pentru chatul proprietarului
+ * (TELEGRAM_CHAT_ID), ca să apară sigur acolo. Răspunsul arată exact ce a spus Telegram.
  * Doar pentru administratorul logat; POST, ca să nu se poată declanșa printr-un simplu link.
  */
 export async function POST(request: Request) {
@@ -13,9 +15,11 @@ export async function POST(request: Request) {
 
   const token = process.env.TELEGRAM_BOT_TOKEN;
   if (!token) return NextResponse.json({ ok: false, error: "no_token" }, { status: 503 });
+  const ownerChatId = process.env.TELEGRAM_CHAT_ID;
 
   const url = `${new URL(request.url).origin}/tg`;
-  const call = async (method: string, body: unknown) => {
+  const menuButton = { type: "web_app", text: "Cerere", web_app: { url } };
+  const call = async (method: string, body: Record<string, unknown>) => {
     const response = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -27,16 +31,21 @@ export async function POST(request: Request) {
 
   try {
     const me = await call("getMe", {});
-    const set = await call("setChatMenuButton", {
-      menu_button: { type: "web_app", text: "Cerere", web_app: { url } },
-    });
-    const check = await call("getChatMenuButton", {});
+    const setDefault = await call("setChatMenuButton", { menu_button: menuButton });
+    const setOwner = ownerChatId
+      ? await call("setChatMenuButton", { chat_id: Number(ownerChatId), menu_button: menuButton })
+      : null;
+    const getDefault = await call("getChatMenuButton", {});
+    const getOwner = ownerChatId ? await call("getChatMenuButton", { chat_id: Number(ownerChatId) }) : null;
+
     return NextResponse.json(
       {
-        ok: set.ok,
+        ok: setDefault.ok,
         bot: (me.result as { username?: string } | undefined)?.username ?? null,
-        menuButton: check.result ?? null,
-        error: set.ok ? undefined : set.description,
+        setDefault,
+        setOwner,
+        getDefault,
+        getOwner,
       },
       { headers: { "Cache-Control": "no-store" } },
     );
