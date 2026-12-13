@@ -17,7 +17,9 @@ export async function POST(request: Request) {
   if (!token) return NextResponse.json({ ok: false, error: "no_token" }, { status: 503 });
   const ownerChatId = process.env.TELEGRAM_CHAT_ID;
 
-  const url = `${new URL(request.url).origin}/tg`;
+  // ?v=… se schimbă la fiecare publicare, ca Telegram să nu arate o copie veche a paginii din memoria lui.
+  const version = (process.env.VERCEL_GIT_COMMIT_SHA ?? "").slice(0, 7) || String(Date.now());
+  const url = `${new URL(request.url).origin}/tg?v=${version}`;
   const menuButton = { type: "web_app", text: "Cerere", web_app: { url } };
   const call = async (method: string, body: Record<string, unknown>) => {
     const response = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
