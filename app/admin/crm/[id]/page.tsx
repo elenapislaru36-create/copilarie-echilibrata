@@ -7,10 +7,14 @@ import { StageMoveForm } from "@/components/admin/StageMoveForm";
 import { getAdminSession } from "@/lib/admin-auth";
 import { UUID_PATTERN, isClientStage, type ClientRow, type StageEventRow } from "@/lib/crm";
 import { formatDateTime } from "@/lib/datetime";
+import { DOCUMENT_BUCKET } from "@/lib/documents";
 import { format } from "@/lib/format";
 import { defaultLocale, getDictionary } from "@/lib/i18n";
 
 export const metadata: Metadata = { title: getDictionary(defaultLocale).admin.crm.metaTitle };
+
+/** Cât timp e valabil linkul spre documentul original (bucket-ul rămâne privat). */
+const DOCUMENT_LINK_SECONDS = 5 * 60;
 
 export default async function CrmClientPage({ params }: { params: Promise<{ id: string }> }) {
   const { meta, admin } = getDictionary(defaultLocale);
@@ -37,6 +41,26 @@ export default async function CrmClientPage({ params }: { params: Promise<{ id: 
           .returns<StageEventRow[]>(),
       ])
     : [{ data: null }, { data: null }];
+
+  // Chestionarul de hârtie (dacă clientul vine dintr-un document): link semnat, valabil câteva minute.
+  let documentLink: { url: string | null; name: string } | null = null;
+  if (client) {
+    const { data: documentRow } = await session.supabase
+      .from("client_documents")
+      .select("storage_path, original_name")
+      .eq("client_id", client.id)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle<{ storage_path: string; original_name: string }>();
+
+    if (documentRow) {
+      const { data: signed, error: signError } = await session.supabase.storage
+        .from(DOCUMENT_BUCKET)
+        .createSignedUrl(documentRow.storage_path, DOCUMENT_LINK_SECONDS);
+      if (signError) console.error("[documente] Eroare la linkul semnat:", signError);
+      documentLink = { url: signed?.signedUrl ?? null, name: documentRow.original_name };
+    }
+  }
 
   return (
     <AdminShell siteName={meta.siteName} copy={admin} userEmail={session.user.email} active="crm">
@@ -101,6 +125,20 @@ export default async function CrmClientPage({ params }: { params: Promise<{ id: 
               <div className="admin-detail__wide">
                 <dd>
                   <Link href={`/admin/cereri/${client.request_id}`}>{crm.card.request} →</Link>
+                </dd>
+              </div>
+            )}
+            {documentLink && (
+              <div className="admin-detail__wide">
+                <dt>{crm.card.document}</dt>
+                <dd>
+                  {documentLink.url ? (
+                    <a href={documentLink.url} target="_blank" rel="noopener noreferrer">
+                      {crm.card.documentOpen} →
+                    </a>
+                  ) : (
+                    <span className="crm-muted">{crm.card.documentError}</span>
+                  )}
                 </dd>
               </div>
             )}

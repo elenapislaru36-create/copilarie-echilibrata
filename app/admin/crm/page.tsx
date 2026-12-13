@@ -38,6 +38,9 @@ export default async function CrmBoardPage() {
           <Link href="/admin/crm/nou" className="btn btn--primary btn--small">
             {crm.board.add}
           </Link>
+          <Link href="/admin/crm/document" className="btn btn--ghost btn--small">
+            {crm.board.upload}
+          </Link>
         </div>
       </div>
 
