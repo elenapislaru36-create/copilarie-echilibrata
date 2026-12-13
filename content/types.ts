@@ -1,5 +1,6 @@
 import type { IconName } from "@/components/Icon";
 import type { ClientSource, ClientStage } from "@/lib/crm";
+import type { QuestionnaireField } from "@/lib/documents";
 import type { FieldErrorCode, RequestField, RequestStatus } from "@/lib/requests";
 
 /*
@@ -300,6 +301,7 @@ export interface CrmCopy {
     title: string;
     lead: string;
     add: string;
+    upload: string;
     /** Șabloane cu {count} */
     total: { one: string; few: string; other: string };
     columnEmpty: string;
@@ -330,6 +332,9 @@ export interface CrmCopy {
     savingNotes: string;
     notesSaved: string;
     notesError: string;
+    document: string;
+    documentOpen: string;
+    documentError: string;
     history: string;
     historyCreated: string;
     historyEmpty: string;
@@ -348,6 +353,37 @@ export interface CrmCopy {
     errorSummary: string;
     saveError: string;
     errors: Record<"name" | "phone", Record<FieldErrorCode, string>>;
+  };
+  /** Chestionarele de hârtie → client nou (/admin/crm/document) */
+  document: {
+    title: string;
+    lead: string;
+    notConfigured: string;
+    file: string;
+    fileHint: string;
+    recognize: string;
+    recognizing: string;
+    continueManual: string;
+    preparing: string;
+    fileErrors: Record<"missing" | "type" | "size" | "unreadable", string>;
+    notQuestionnaire: string;
+    busy: string;
+    recognitionError: string;
+    reviewTitle: string;
+    reviewLead: string;
+    reviewLeadManual: string;
+    preview: string;
+    pdfPreview: string;
+    fields: Record<QuestionnaireField, string>;
+    phoneHint: string;
+    save: string;
+    saving: string;
+    cancel: string;
+    errorSummary: string;
+    saveError: string;
+    tooLong: string;
+    /** Etichetele din rezumatul salvat în „Mesajul clientului” */
+    summary: Record<"child" | "age" | "concern" | "heardFrom", string>;
   };
 }
 
