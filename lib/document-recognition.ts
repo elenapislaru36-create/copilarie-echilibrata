@@ -8,15 +8,28 @@ import {
 } from "./documents";
 
 /*
- * Recunoașterea chestionarelor de hârtie cu Claude API. DOAR pe server:
- * cheia ANTHROPIC_API_KEY nu ajunge niciodată în browser. Nu importați acest
- * fișier în componente client.
+ * Recunoașterea chestionarelor de hârtie. DOAR pe server: cheile nu ajung
+ * niciodată în browser. Nu importați acest fișier în componente client.
+ *
+ * Două variante, alese după cheia din Vercel:
+ *  - GEMINI_API_KEY    → Gemini API (Google AI Studio, nivel gratuit, fără card) — are prioritate;
+ *  - ANTHROPIC_API_KEY → Claude API.
  */
 
-const MODEL = "claude-sonnet-5-5";
+const CLAUDE_MODEL = "claude-sonnet-5-5";
+
+/*
+ * Modelele Gemini încercate pe rând: dacă unul nu există sau nu are cotă gratuită
+ * pe cheia noastră (404 / 429), trecem la următorul. GEMINI_MODEL din Vercel
+ * poate pune alt model în față fără să schimbăm codul.
+ */
+const GEMINI_MODELS = [process.env.GEMINI_MODEL, "gemini-2.5-flash", "gemini-flash-latest"].filter(
+  (model): model is string => Boolean(model),
+);
+const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models";
 
 export function isRecognitionConfigured(): boolean {
-  return Boolean(process.env.ANTHROPIC_API_KEY);
+  return Boolean(process.env.GEMINI_API_KEY || process.env.ANTHROPIC_API_KEY);
 }
 
 export type RecognitionResult =
@@ -31,6 +44,8 @@ const SYSTEM_PROMPT = `Primești fotografia sau PDF-ul unui chestionar completat
 Copiază ce a scris părintele, fără să corectezi sau să completezi. Un câmp pe care nu-l poți citi sigur sau care e gol rămâne șir gol: administratorul verifică și completează singur.
 
 Dacă documentul nu este un astfel de chestionar completat (o altă poză, o foaie goală, alt formular), pune este_chestionar = false, lasă câmpurile goale și scrie în motiv, pe scurt, ce se vede.`;
+
+const USER_TEXT = "Scoate câmpurile din acest chestionar.";
 
 const OUTPUT_SCHEMA = {
   type: "object",
@@ -48,15 +63,126 @@ const OUTPUT_SCHEMA = {
   additionalProperties: false,
 } as const;
 
+/** Aceeași schemă în formatul Gemini (tipuri cu majuscule, fără additionalProperties). */
+const GEMINI_SCHEMA = {
+  type: "OBJECT",
+  properties: Object.fromEntries(
+    Object.entries(OUTPUT_SCHEMA.properties).map(([name, prop]) => [
+      name,
+      { type: prop.type.toUpperCase(), ...("description" in prop ? { description: prop.description } : {}) },
+    ]),
+  ),
+  required: [...OUTPUT_SCHEMA.required],
+  propertyOrdering: Object.keys(OUTPUT_SCHEMA.properties),
+};
+
 function cleanField(value: unknown, max: number): string {
   if (typeof value !== "string") return "";
   return value.replace(/\s+/g, " ").trim().slice(0, max);
 }
 
-export async function recognizeQuestionnaire(bytes: Buffer, mimeType: DocumentMimeType): Promise<RecognitionResult> {
-  const apiKey = process.env.ANTHROPIC_API_KEY;
-  if (!apiKey) return { status: "not_configured" };
+/** Transformă răspunsul JSON al modelului (oricare model) în rezultatul nostru. */
+function toResult(json: string): RecognitionResult {
+  const parsed: Record<string, unknown> = JSON.parse(json);
+  if (parsed.este_chestionar !== true) {
+    console.info("[documente] Nu e chestionar:", cleanField(parsed.motiv, 300));
+    return { status: "not_questionnaire" };
+  }
 
+  const fields = { ...EMPTY_QUESTIONNAIRE };
+  for (const field of QUESTIONNAIRE_FIELDS) {
+    fields[field] = cleanField(parsed[field], QUESTIONNAIRE_LIMITS[field]);
+  }
+  return { status: "ok", fields };
+}
+
+export async function recognizeQuestionnaire(bytes: Buffer, mimeType: DocumentMimeType): Promise<RecognitionResult> {
+  const geminiKey = process.env.GEMINI_API_KEY;
+  if (geminiKey) return recognizeWithGemini(geminiKey, bytes, mimeType);
+
+  const anthropicKey = process.env.ANTHROPIC_API_KEY;
+  if (anthropicKey) return recognizeWithClaude(anthropicKey, bytes, mimeType);
+
+  return { status: "not_configured" };
+}
+
+type GeminiResponse = {
+  candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] }; finishReason?: string }[];
+  promptFeedback?: { blockReason?: string };
+  error?: { code?: number; status?: string; message?: string };
+};
+
+async function recognizeWithGemini(
+  apiKey: string,
+  bytes: Buffer,
+  mimeType: DocumentMimeType,
+): Promise<RecognitionResult> {
+  const body = JSON.stringify({
+    systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+    contents: [
+      {
+        role: "user",
+        parts: [{ inline_data: { mime_type: mimeType, data: bytes.toString("base64") } }, { text: USER_TEXT }],
+      },
+    ],
+    generationConfig: { responseMimeType: "application/json", responseSchema: GEMINI_SCHEMA, temperature: 0 },
+  });
+
+  let busy = false;
+  for (const model of GEMINI_MODELS) {
+    try {
+      const response = await fetch(`${GEMINI_URL}/${encodeURIComponent(model)}:generateContent`, {
+        method: "POST",
+        // Cheia merge în antet, nu în adresă, ca să nu apară în jurnale.
+        headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+        body,
+        signal: AbortSignal.timeout(60_000),
+      });
+      const data = (await response.json().catch(() => ({}))) as GeminiResponse;
+
+      if (response.status === 404 || response.status === 429) {
+        // Modelul nu există sau nu are cotă gratuită acum: încercăm următorul.
+        console.warn(`[documente] Gemini ${model}:`, response.status, data.error?.message?.slice(0, 200));
+        busy = busy || response.status === 429;
+        continue;
+      }
+      if (response.status >= 500) {
+        console.error(`[documente] Gemini ${model} e ocupat:`, response.status, data.error?.message?.slice(0, 200));
+        busy = true;
+        continue;
+      }
+      if (!response.ok) {
+        console.error(`[documente] Eroare Gemini ${model}:`, response.status, data.error?.message?.slice(0, 300));
+        return { status: "error" };
+      }
+
+      const candidate = data.candidates?.[0];
+      const text = (candidate?.content?.parts ?? [])
+        .filter((part) => part.text && !part.thought)
+        .map((part) => part.text)
+        .join("");
+      if (!text || candidate?.finishReason !== "STOP") {
+        console.error(
+          `[documente] Răspuns neterminat de la Gemini ${model}:`,
+          candidate?.finishReason ?? data.promptFeedback?.blockReason,
+        );
+        return { status: "error" };
+      }
+
+      return toResult(text);
+    } catch (error) {
+      console.error(`[documente] Nu am putut primi răspuns de la Gemini ${model}:`, error);
+      busy = true;
+    }
+  }
+  return busy ? { status: "busy" } : { status: "error" };
+}
+
+async function recognizeWithClaude(
+  apiKey: string,
+  bytes: Buffer,
+  mimeType: DocumentMimeType,
+): Promise<RecognitionResult> {
   const client = new Anthropic({ apiKey, maxRetries: 1, timeout: 60_000 });
   const data = bytes.toString("base64");
   const documentBlock: Anthropic.Beta.BetaContentBlockParam =
@@ -66,7 +192,7 @@ export async function recognizeQuestionnaire(bytes: Buffer, mimeType: DocumentMi
 
   try {
     const response = await client.beta.messages.create({
-      model: MODEL,
+      model: CLAUDE_MODEL,
       max_tokens: 1024,
       // Doar copiem text de pe foaie: fără gândire extinsă, ca să fie rapid și ieftin.
       thinking: { type: "between_tools" },
@@ -75,12 +201,7 @@ export async function recognizeQuestionnaire(bytes: Buffer, mimeType: DocumentMi
       fallbacks: "default",
       output_config: { format: { type: "json_schema", schema: OUTPUT_SCHEMA } },
       system: SYSTEM_PROMPT,
-      messages: [
-        {
-          role: "user",
-          content: [documentBlock, { type: "text", text: "Scoate câmpurile din acest chestionar." }],
-        },
-      ],
+      messages: [{ role: "user", content: [documentBlock, { type: "text", text: USER_TEXT }] }],
     });
 
     if (response.stop_reason !== "end_turn") {
@@ -94,17 +215,7 @@ export async function recognizeQuestionnaire(bytes: Buffer, mimeType: DocumentMi
       return { status: "error" };
     }
 
-    const parsed: Record<string, unknown> = JSON.parse(text.text);
-    if (parsed.este_chestionar !== true) {
-      console.info("[documente] Nu e chestionar:", cleanField(parsed.motiv, 300));
-      return { status: "not_questionnaire" };
-    }
-
-    const fields = { ...EMPTY_QUESTIONNAIRE };
-    for (const field of QUESTIONNAIRE_FIELDS) {
-      fields[field] = cleanField(parsed[field], QUESTIONNAIRE_LIMITS[field]);
-    }
-    return { status: "ok", fields };
+    return toResult(text.text);
   } catch (error) {
     if (error instanceof Anthropic.RateLimitError || error instanceof Anthropic.InternalServerError) {
       console.error("[documente] Claude API e ocupat:", error.status, error.message);
