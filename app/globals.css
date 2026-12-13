@@ -2515,3 +2515,154 @@ a.chip {
     grid-template-columns: 1fr;
   }
 }
+
+/* ───────────── Telegram Mini App (/tg) ───────────── */
+.tg-app {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(28px, env(safe-area-inset-bottom));
+  display: grid;
+  gap: 16px;
+}
+.tg-app__status {
+  padding: 40px 0;
+  text-align: center;
+  color: var(--muted);
+}
+.tg-app__head h1 {
+  font-family: var(--font-display), serif;
+  font-size: 1.7rem;
+  line-height: 1.15;
+  margin: 4px 0 6px;
+}
+.tg-app__head p {
+  color: var(--ink-soft);
+  margin: 0;
+}
+.tg-card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  padding: 18px;
+}
+.tg-card h2 {
+  font-family: var(--font-display), serif;
+  font-size: 1.2rem;
+  margin: 0 0 10px;
+}
+.tg-outside {
+  margin-top: 12vh;
+  display: grid;
+  gap: 12px;
+  text-align: center;
+}
+.tg-outside h1 {
+  font-family: var(--font-display), serif;
+  font-size: 1.5rem;
+  margin: 0;
+}
+.tg-outside p {
+  color: var(--ink-soft);
+  margin: 0;
+}
+.tg-form {
+  display: grid;
+  gap: 18px;
+}
+.tg-choices {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.tg-choices legend {
+  font-weight: 700;
+  margin-bottom: 8px;
+  padding: 0;
+}
+.tg-choices__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.tg-chip {
+  position: relative;
+  display: flex;
+}
+.tg-chip input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  cursor: pointer;
+}
+.tg-chip span {
+  flex: 1;
+  padding: 12px 10px;
+  border: 1.5px solid var(--sand-2);
+  border-radius: 12px;
+  background: #fff;
+  text-align: center;
+  font-weight: 700;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+.tg-chip input:checked + span {
+  border-color: var(--stage-dark, var(--sage-dark));
+  background: var(--stage-soft, var(--sage-soft));
+  color: var(--stage-dark, var(--sage-dark));
+}
+.tg-chip input:focus-visible + span {
+  box-shadow: 0 0 0 4px rgba(126, 156, 122, 0.3);
+}
+.tg-choices[aria-invalid="true"] .tg-chip span {
+  border-color: #b4532a;
+}
+.tg-form__submit {
+  width: 100%;
+}
+.tg-success {
+  display: grid;
+  gap: 8px;
+  background: var(--sage-soft);
+  border-color: var(--sage);
+}
+.tg-success h2,
+.tg-success p {
+  margin: 0;
+}
+.tg-mine ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.tg-mine li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.tg-mine li:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.tg-mine li div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.tg-mine li span:not(.stage-badge) {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.tg-mine__empty {
+  color: var(--muted);
+  margin: 0;
+}

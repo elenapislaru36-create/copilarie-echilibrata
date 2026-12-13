@@ -1,6 +1,7 @@
 import type { IconName } from "@/components/Icon";
 import type { ClientSource, ClientStage } from "@/lib/crm";
 import type { QuestionnaireField } from "@/lib/documents";
+import type { MiniAppAge, MiniAppTopic } from "@/lib/miniapp";
 import type { FieldErrorCode, RequestField, RequestStatus } from "@/lib/requests";
 
 /*
@@ -401,4 +402,37 @@ export interface Dictionary {
   faq: FaqItem[];
   sources: SourceItem[];
   admin: AdminCopy;
+  miniApp: MiniAppCopy;
+}
+
+/** Textele Telegram Mini App (pagina /tg). */
+export interface MiniAppCopy {
+  metaTitle: string;
+  loading: string;
+  /** Pagina deschisă în afara Telegram sau cu date nevalide: nu se arată nimic personal. */
+  outside: { title: string; text: string; openBot: string };
+  serverError: string;
+  greeting: string; // „Bună, {name}!”
+  lead: string;
+  ageLegend: string;
+  topicLegend: string;
+  ages: Record<MiniAppAge, string>;
+  topics: Record<MiniAppTopic, string>;
+  phone: { label: string; hint: string };
+  comment: { label: string; placeholder: string };
+  submit: string;
+  submitting: string;
+  errors: {
+    age: string;
+    topic: string;
+    phone: string;
+    comment: string;
+    tooSoon: string;
+    dailyLimit: string;
+    server: string;
+  };
+  success: { title: string; text: string; again: string };
+  mine: { title: string; empty: string; stages: Record<ClientStage, string> };
+  /** Cum apare cererea în CRM (câmpul „Mesajul clientului”). */
+  summary: { age: string; topic: string; comment: string };
 }
