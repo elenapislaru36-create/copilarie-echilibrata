@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import type { SessionResponse } from "@/lib/miniapp";
-import { loadUserRequests } from "@/lib/miniapp-server";
+import { loadImagesState, loadUserRequests } from "@/lib/miniapp-server";
 import { getTelegramUser } from "@/lib/telegram-webapp";
 
 /**
@@ -21,8 +21,8 @@ export async function POST(request: Request) {
   const user = getTelegramUser((raw as { initData?: unknown } | null)?.initData);
   if (!user) return reply({ ok: false, error: "unauthorized" }, 401);
 
-  const requests = await loadUserRequests(user.id);
+  const [requests, imagesState] = await Promise.all([loadUserRequests(user.id), loadImagesState(user.id)]);
   if (!requests) return reply({ ok: false, error: "server" }, 500);
 
-  return reply({ ok: true, firstName: user.firstName || user.username || "", requests }, 200);
+  return reply({ ok: true, firstName: user.firstName || user.username || "", requests, ...imagesState }, 200);
 }

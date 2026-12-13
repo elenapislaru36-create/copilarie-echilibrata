@@ -1,5 +1,11 @@
 import { isClientStage } from "./crm";
-import type { MiniAppRequest } from "./miniapp";
+import {
+  MINIAPP_IMAGES_PER_DAY,
+  isMiniAppImageStyle,
+  type MiniAppImage,
+  type MiniAppImageStyle,
+  type MiniAppRequest,
+} from "./miniapp";
 import { createSupabaseSecretClient } from "./supabase/secret";
 
 /*
@@ -41,4 +47,67 @@ export async function loadUserRequests(telegramUserId: number): Promise<MiniAppR
         ]
       : [],
   );
+}
+
+/* ───────────── Ilustrații (punctul 6) ───────────── */
+
+export const IMAGES_BUCKET = "ilustratii";
+const IMAGE_URL_TTL_SECONDS = 60 * 60;
+
+/** Câte ilustrații a generat utilizatorul în ultimele 24 de ore (null = eroare). */
+export async function countRecentImages(telegramUserId: number): Promise<number | null> {
+  const supabase = createSupabaseSecretClient();
+  if (!supabase) return null;
+  const { count, error } = await supabase
+    .from("image_generations")
+    .select("id", { count: "exact", head: true })
+    .eq("telegram_user_id", telegramUserId)
+    .gte("created_at", new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString());
+  if (error) {
+    console.error("[imagini] Eroare la numărarea ilustrațiilor:", error);
+    return null;
+  }
+  return count ?? 0;
+}
+
+/** Istoria ilustrațiilor utilizatorului (ultimele 12), cu linkuri semnate valabile o oră. */
+export async function loadUserImages(telegramUserId: number): Promise<MiniAppImage[] | null> {
+  const supabase = createSupabaseSecretClient();
+  if (!supabase) return null;
+
+  const { data, error } = await supabase
+    .from("image_generations")
+    .select("id, created_at, prompt, style, storage_path")
+    .eq("telegram_user_id", telegramUserId)
+    .order("created_at", { ascending: false })
+    .limit(12);
+  if (error) {
+    console.error("[imagini] Eroare la citirea istoriei:", error);
+    return null;
+  }
+  const rows = (data ?? []).filter((row) => isMiniAppImageStyle(row.style));
+  if (rows.length === 0) return [];
+
+  const { data: signed } = await supabase.storage.from(IMAGES_BUCKET).createSignedUrls(
+    rows.map((row) => row.storage_path as string),
+    IMAGE_URL_TTL_SECONDS,
+  );
+  const urls = new Map((signed ?? []).map((item) => [item.path, item.signedUrl]));
+
+  return rows.map((row) => ({
+    id: row.id as string,
+    createdAt: row.created_at as string,
+    prompt: row.prompt as string,
+    style: row.style as MiniAppImageStyle,
+    url: urls.get(row.storage_path as string) ?? null,
+  }));
+}
+
+/** Istoria și câte mai poate genera azi. Dacă tabelul lipsește sau dă eroare: listă goală, fără să strice Mini App. */
+export async function loadImagesState(telegramUserId: number): Promise<{ images: MiniAppImage[]; imagesLeft: number }> {
+  const [images, used] = await Promise.all([loadUserImages(telegramUserId), countRecentImages(telegramUserId)]);
+  return {
+    images: images ?? [],
+    imagesLeft: used === null ? 0 : Math.max(0, MINIAPP_IMAGES_PER_DAY - used),
+  };
 }

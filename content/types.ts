@@ -1,7 +1,7 @@
 import type { IconName } from "@/components/Icon";
 import type { ClientSource, ClientStage } from "@/lib/crm";
 import type { QuestionnaireField } from "@/lib/documents";
-import type { MiniAppAge, MiniAppTopic } from "@/lib/miniapp";
+import type { MiniAppAge, MiniAppImageStyle, MiniAppTopic } from "@/lib/miniapp";
 import type { FieldErrorCode, RequestField, RequestStatus } from "@/lib/requests";
 
 /*
@@ -435,4 +435,28 @@ export interface MiniAppCopy {
   mine: { title: string; empty: string; stages: Record<ClientStage, string> };
   /** Cum apare cererea în CRM (câmpul „Mesajul clientului”). */
   summary: { age: string; topic: string; comment: string };
+  /** Filele de sus: cererea și ilustrațiile. */
+  tabs: { request: string; image: string };
+  /** Ilustrații generate pentru copil (punctul 6). */
+  image: {
+    title: string;
+    lead: string;
+    promptLabel: string;
+    promptPlaceholder: string;
+    styleLegend: string;
+    styles: Record<MiniAppImageStyle, string>;
+    submit: string;
+    generating: string;
+    left: string; // „Mai puteți genera {n} din {max} azi.”
+    errors: {
+      prompt: string;
+      dailyLimit: string;
+      generation: string;
+      server: string;
+    };
+    resultTitle: string;
+    open: string;
+    historyTitle: string;
+    historyEmpty: string;
+  };
 }

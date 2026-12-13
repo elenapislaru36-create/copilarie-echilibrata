@@ -65,4 +65,31 @@ export const miniApp: MiniAppCopy = {
     topic: "Tema",
     comment: "Comentariu",
   },
+  tabs: { request: "Cerere", image: "Ilustrație" },
+  image: {
+    title: "Ilustrație pentru copil",
+    lead: "Descrieți o scenă din povestea de seară sau o pagină de colorat — o desenăm pentru copilul dumneavoastră.",
+    promptLabel: "Ce să desenăm?",
+    promptPlaceholder: "De exemplu: un arici care citește o carte sub un măr",
+    styleLegend: "Stilul",
+    styles: {
+      watercolor: "Acuarelă",
+      coloring: "De colorat",
+      cartoon: "Desen animat",
+    },
+    submit: "Desenează",
+    generating: "Desenăm… durează până la 30 de secunde.",
+    left: "Mai puteți genera {n} din {max} azi.",
+    errors: {
+      prompt: "Scrieți ce să desenăm (3–200 de caractere).",
+      dailyLimit:
+        "Ați folosit toate cele 5 ilustrații pentru azi. Reveniți mâine — limita se reînnoiește după 24 de ore.",
+      generation: "Nu am reușit să desenăm acum. Încercați din nou peste un minut — nu s-a consumat din limită.",
+      server: "Nu am putut salva ilustrația. Încercați din nou peste un minut.",
+    },
+    resultTitle: "Ilustrația e gata",
+    open: "Deschide mare",
+    historyTitle: "Ilustrațiile mele",
+    historyEmpty: "Încă nu ați generat nicio ilustrație.",
+  },
 };

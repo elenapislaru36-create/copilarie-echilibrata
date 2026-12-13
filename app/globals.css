@@ -2666,3 +2666,77 @@ a.chip {
   color: var(--muted);
   margin: 0;
 }
+.tg-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  background: var(--sand);
+  border-radius: 999px;
+}
+.tg-tabs__tab {
+  border: 0;
+  border-radius: 999px;
+  padding: 10px 12px;
+  background: transparent;
+  font: inherit;
+  font-weight: 800;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.tg-tabs__tab[aria-selected="true"] {
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+}
+.tg-muted {
+  color: var(--muted);
+  margin: 0;
+}
+.tg-center {
+  text-align: center;
+  font-size: 0.9rem;
+}
+.tg-choices__list--three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.tg-result {
+  display: grid;
+  gap: 10px;
+}
+.tg-result img,
+.tg-gallery img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 12px;
+  background: var(--sand);
+  display: block;
+}
+.tg-gallery {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.tg-gallery li {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.tg-gallery strong {
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+.tg-gallery span {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.tg-gallery__missing {
+  aspect-ratio: 1;
+  border-radius: 12px;
+  background: var(--sand);
+}

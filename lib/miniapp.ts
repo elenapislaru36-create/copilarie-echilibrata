@@ -28,7 +28,7 @@ export interface MiniAppRequest {
 
 /** Răspunsul POST /api/tg/sesiune. */
 export type SessionResponse =
-  | { ok: true; firstName: string; requests: MiniAppRequest[] }
+  | { ok: true; firstName: string; requests: MiniAppRequest[]; images: MiniAppImage[]; imagesLeft: number }
   | { ok: false; error: "unauthorized" | "server" };
 
 /** Răspunsul POST /api/tg/cerere. */
@@ -38,4 +38,40 @@ export type MiniAppSubmitResponse =
       ok: false;
       error: "unauthorized" | "validation" | "too_soon" | "daily_limit" | "server";
       fields?: Partial<Record<"age" | "topic" | "phone" | "comment", string>>;
+    };
+
+/* ───────────── Ilustrații generate (punctul 6) ───────────── */
+
+export const MINIAPP_IMAGE_STYLES = ["watercolor", "coloring", "cartoon"] as const;
+export type MiniAppImageStyle = (typeof MINIAPP_IMAGE_STYLES)[number];
+
+export const MINIAPP_IMAGE_PROMPT_MIN = 3;
+export const MINIAPP_IMAGE_PROMPT_MAX = 200;
+/** Câte ilustrații poate genera un utilizator Telegram în 24 de ore. */
+export const MINIAPP_IMAGES_PER_DAY = 5;
+
+export const isMiniAppImageStyle = (value: unknown): value is MiniAppImageStyle =>
+  typeof value === "string" && (MINIAPP_IMAGE_STYLES as readonly string[]).includes(value);
+
+/** O ilustrație din istoria utilizatorului (doar ale lui). url = link semnat, valabil o oră. */
+export interface MiniAppImage {
+  id: string;
+  createdAt: string;
+  prompt: string;
+  style: MiniAppImageStyle;
+  url: string | null;
+}
+
+/** Răspunsul POST /api/tg/imagine. */
+export type MiniAppImageResponse =
+  | {
+      ok: true;
+      image: MiniAppImage;
+      images: MiniAppImage[];
+      imagesLeft: number;
+    }
+  | {
+      ok: false;
+      error: "unauthorized" | "validation" | "daily_limit" | "generation" | "server";
+      imagesLeft?: number;
     };

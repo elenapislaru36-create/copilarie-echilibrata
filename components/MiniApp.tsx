@@ -3,12 +3,14 @@
 import Script from "next/script";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { MiniAppCopy } from "@/content/types";
+import { MiniAppImages } from "./MiniAppImages";
 import { formatDateTime } from "@/lib/datetime";
 import {
   MINIAPP_AGES,
   MINIAPP_COMMENT_MAX,
   MINIAPP_TOPICS,
   type MiniAppAge,
+  type MiniAppImage,
   type MiniAppRequest,
   type MiniAppSubmitResponse,
   type MiniAppTopic,
@@ -37,6 +39,9 @@ export function MiniApp({ copy }: { copy: MiniAppCopy }) {
   const [phase, setPhase] = useState<Phase>("loading");
   const [firstName, setFirstName] = useState("");
   const [requests, setRequests] = useState<MiniAppRequest[]>([]);
+  const [images, setImages] = useState<MiniAppImage[]>([]);
+  const [imagesLeft, setImagesLeft] = useState(0);
+  const [tab, setTab] = useState<"request" | "image">("request");
   const [age, setAge] = useState<MiniAppAge | null>(null);
   const [topic, setTopic] = useState<MiniAppTopic | null>(null);
   const [phone, setPhone] = useState("");
@@ -75,6 +80,8 @@ export function MiniApp({ copy }: { copy: MiniAppCopy }) {
       }
       setFirstName(result.firstName);
       setRequests(result.requests);
+      setImages(result.images);
+      setImagesLeft(result.imagesLeft);
       setPhase("ready");
     } catch {
       setPhase("error");
@@ -168,7 +175,30 @@ export function MiniApp({ copy }: { copy: MiniAppCopy }) {
             <p>{copy.lead}</p>
           </header>
 
-          {sent ? (
+          <div className="tg-tabs" role="tablist">
+            {(["request", "image"] as const).map((value) => (
+              <button
+                key={value}
+                type="button"
+                role="tab"
+                aria-selected={tab === value}
+                className="tg-tabs__tab"
+                onClick={() => setTab(value)}
+              >
+                {copy.tabs[value]}
+              </button>
+            ))}
+          </div>
+
+          {tab === "image" ? (
+            <MiniAppImages
+              copy={copy.image}
+              initData={initData.current}
+              initialImages={images}
+              initialLeft={imagesLeft}
+              onUnauthorized={() => setPhase("outside")}
+            />
+          ) : sent ? (
             <section className="tg-card tg-success" role="status">
               <h2>{copy.success.title}</h2>
               <p>{copy.success.text}</p>
@@ -256,7 +286,8 @@ export function MiniApp({ copy }: { copy: MiniAppCopy }) {
             </form>
           )}
 
-          <section className="tg-card tg-mine">
+          {tab === "request" && (
+            <section className="tg-card tg-mine">
             <h2>{copy.mine.title}</h2>
             {requests.length === 0 ? (
               <p className="tg-mine__empty">{copy.mine.empty}</p>
@@ -275,7 +306,8 @@ export function MiniApp({ copy }: { copy: MiniAppCopy }) {
                 ))}
               </ul>
             )}
-          </section>
+            </section>
+          )}
         </>
       )}
     </main>
