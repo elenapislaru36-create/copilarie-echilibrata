@@ -2460,3 +2460,58 @@ a.chip {
 .stage-move select {
   width: 100%;
 }
+
+/* ───────────── Chestionar de hârtie → client (/admin/crm/document) ───────────── */
+.doc-page {
+  display: grid;
+  gap: 12px;
+}
+.doc-page > .crm-form {
+  max-width: 560px;
+}
+.doc-note {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--sand);
+  color: var(--ink-soft);
+  font-size: 0.94rem;
+}
+.doc-review {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+  margin-top: 8px;
+}
+.doc-review__preview {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+.doc-review__preview img {
+  display: block;
+  width: 100%;
+  max-height: 75vh;
+  object-fit: contain;
+  border-radius: 10px;
+  background: var(--sand);
+}
+.doc-review__pdf {
+  display: grid;
+  gap: 4px;
+  padding: 24px 16px;
+  border: 1px dashed var(--sand-2);
+  border-radius: 12px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.doc-review__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+@media (max-width: 820px) {
+  .doc-review {
+    grid-template-columns: 1fr;
+  }
+}
