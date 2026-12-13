@@ -8,7 +8,8 @@ import type { MiniAppImageStyle } from "./miniapp";
 
 const ENDPOINT = "https://image.pollinations.ai/prompt/";
 const SIZE = 768;
-const TIMEOUT_MS = 50_000;
+/** Cât așteptăm în total (cu tot cu reîncercări); funcția are maxDuration 60 s. */
+const TOTAL_MS = 52_000;
 const MAX_BYTES = 4 * 1024 * 1024;
 
 /** Stilul se adaugă de server (în engleză, așa îl înțelege cel mai bine modelul). */
@@ -39,26 +40,44 @@ export async function generateImage(prompt: string, seed: number): Promise<Gener
     private: "true",
   });
   const token = process.env.POLLINATIONS_TOKEN;
+  const url = `${ENDPOINT}${encodeURIComponent(prompt)}?${params}`;
+  const deadline = Date.now() + TOTAL_MS;
 
-  try {
-    const response = await fetch(`${ENDPOINT}${encodeURIComponent(prompt)}?${params}`, {
-      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-      cache: "no-store",
-    });
-    const contentType = (response.headers.get("content-type") ?? "").split(";")[0].trim();
-    if (!response.ok || !["image/jpeg", "image/png", "image/webp"].includes(contentType)) {
-      console.error("[imagini] Răspuns neașteptat de la Pollinations:", response.status, contentType);
+  // Varianta gratuită dă o imagine la ~45 s pentru fiecare IP, iar serverele Vercel sunt folosite în comun.
+  // Când Pollinations spune „mai așteptați” (402/429/503 cu Retry-After), așteptăm noi și reîncercăm,
+  // cât încape în timpul funcției, în loc să-i arătăm părintelui o eroare.
+  for (let attempt = 1; ; attempt++) {
+    const remaining = deadline - Date.now();
+    if (remaining < 5_000) return null;
+    try {
+      const response = await fetch(url, {
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+        signal: AbortSignal.timeout(remaining),
+        cache: "no-store",
+      });
+      const contentType = (response.headers.get("content-type") ?? "").split(";")[0].trim();
+
+      if ([402, 429, 503].includes(response.status)) {
+        const waitMs = (Number(response.headers.get("retry-after")) || 10) * 1000 + 1_000;
+        console.warn("[imagini] Pollinations ocupat:", response.status, "încercarea", attempt, "aștept", waitMs, "ms");
+        await response.body?.cancel();
+        if (Date.now() + waitMs > deadline - 8_000) return null;
+        await new Promise((resolve) => setTimeout(resolve, waitMs));
+        continue;
+      }
+      if (!response.ok || !["image/jpeg", "image/png", "image/webp"].includes(contentType)) {
+        console.error("[imagini] Răspuns neașteptat de la Pollinations:", response.status, contentType);
+        return null;
+      }
+      const bytes = new Uint8Array(await response.arrayBuffer());
+      if (bytes.byteLength < 1000 || bytes.byteLength > MAX_BYTES) {
+        console.error("[imagini] Mărime neașteptată a imaginii:", bytes.byteLength);
+        return null;
+      }
+      return { bytes, contentType: contentType as GeneratedImage["contentType"] };
+    } catch (error) {
+      console.error("[imagini] Eroare la generare:", error);
       return null;
     }
-    const bytes = new Uint8Array(await response.arrayBuffer());
-    if (bytes.byteLength < 1000 || bytes.byteLength > MAX_BYTES) {
-      console.error("[imagini] Mărime neașteptată a imaginii:", bytes.byteLength);
-      return null;
-    }
-    return { bytes, contentType: contentType as GeneratedImage["contentType"] };
-  } catch (error) {
-    console.error("[imagini] Eroare la generare:", error);
-    return null;
   }
 }

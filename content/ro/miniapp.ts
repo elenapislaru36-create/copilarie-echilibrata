@@ -78,7 +78,7 @@ export const miniApp: MiniAppCopy = {
       cartoon: "Desen animat",
     },
     submit: "Desenează",
-    generating: "Desenăm… durează până la 30 de secunde.",
+    generating: "Desenăm… poate dura până la un minut.",
     left: "Mai puteți genera {n} din {max} azi.",
     errors: {
       prompt: "Scrieți ce să desenăm (3–200 de caractere).",
