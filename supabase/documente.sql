@@ -66,7 +66,7 @@ grant execute on function public.create_client_from_document(text, text, text, t
 
 -- 4. Bucket PRIVAT pentru fișiere (Storage). Fără link public: se deschid doar prin link semnat, valabil câteva minute.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('documente', 'documente', false, 10485760, array['image/jpeg', 'image/png', 'image/webp', 'application/pdf'])
+values ('documente', 'documente', false, 4194304, array['image/jpeg', 'image/png', 'image/webp', 'application/pdf'])
 on conflict (id) do update
   set public = false,
       file_size_limit = excluded.file_size_limit,

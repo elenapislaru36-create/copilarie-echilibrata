@@ -6,7 +6,8 @@
 
 export const DOCUMENT_BUCKET = "documente";
 
-export const DOCUMENT_MAX_BYTES = 10 * 1024 * 1024; // 10 MB
+/** Pe Vercel o cerere către o funcție are cel mult 4,5 MB: rămânem sub, cu loc pentru câmpurile formularului. */
+export const DOCUMENT_MAX_BYTES = 4 * 1024 * 1024; // 4 MB
 
 export const DOCUMENT_MIME_TYPES = ["image/jpeg", "image/png", "image/webp", "application/pdf"] as const;
 export type DocumentMimeType = (typeof DOCUMENT_MIME_TYPES)[number];

@@ -141,7 +141,7 @@ export const admin: AdminCopy = {
       notConfigured:
         "Recunoașterea automată nu este configurată încă. Puteți încărca totuși documentul și completa câmpurile de mână.",
       file: "Fotografia sau PDF-ul chestionarului",
-      fileHint: "JPG, PNG, WEBP sau PDF, cel mult 10 MB. Pe telefon puteți fotografia direct.",
+      fileHint: "JPG, PNG, WEBP sau PDF, cel mult 4 MB. Pe telefon puteți fotografia direct.",
       recognize: "Recunoaște chestionarul",
       recognizing: "Se citește chestionarul…",
       continueManual: "Continuă",
@@ -149,7 +149,7 @@ export const admin: AdminCopy = {
       fileErrors: {
         missing: "Alegeți o fotografie sau un PDF.",
         type: "Acest tip de fișier nu este acceptat. Încărcați o fotografie (JPG, PNG, WEBP) sau un PDF.",
-        size: "Fișierul este prea mare (cel mult 10 MB).",
+        size: "Fișierul este prea mare (cel mult 4 MB).",
         unreadable: "Nu am putut deschide fotografia. Încercați altă fotografie sau un PDF.",
       },
       notQuestionnaire:

@@ -1,5 +1,6 @@
 "use client";
 
+import { unstable_rethrow } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import {
   recognizeDocument,
@@ -25,8 +26,11 @@ import {
  * abia la „Salvează clientul”, ca să nu rămână fișiere urcate dacă administratorul renunță.
  */
 
-/** Fotografiile mari de pe telefon se micșorează înainte de trimitere (limita imaginilor la Claude API e ~5 MB). */
-const IMAGE_TARGET_BYTES = 3.5 * 1024 * 1024;
+/**
+ * Fotografiile mari de pe telefon se micșorează înainte de trimitere: cel mult 3 MB, ca după
+ * codarea base64 (+33%) să încapă în limita de 5 MB a imaginilor la Claude API.
+ */
+const IMAGE_TARGET_BYTES = 3 * 1024 * 1024;
 const IMAGE_MAX_SIDE = 2400;
 
 type PickError = FileErrorCode | "unreadable";
@@ -156,7 +160,9 @@ export function DocumentUpload({
           default:
             setNotice("recognitionError");
         }
-      } catch {
+      } catch (error) {
+        // Redirecționarea Next.js (de ex. la login) nu e o eroare: o lăsăm să treacă.
+        unstable_rethrow(error);
         setNotice("recognitionError");
       }
     });
@@ -187,8 +193,9 @@ export function DocumentUpload({
         const result = await saveDocumentClient(formData);
         setSaveState(result);
       } catch (error) {
-        // Redirecționarea Next.js nu e o eroare: o lăsăm să treacă.
-        if (error instanceof Error && error.message === "NEXT_REDIRECT") throw error;
+        // După salvare, redirect() din acțiune ajunge aici ca eroare NEXT_REDIRECT: Next.js o folosește
+        // ca să deschidă fișa clientului, deci o dăm mai departe și nu afișăm „Nu am putut salva”.
+        unstable_rethrow(error);
         setSaveState({ errors: {}, saveError: true });
       }
     });
