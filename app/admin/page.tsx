@@ -48,7 +48,7 @@ export default async function AdminRequestsPage({
   ];
 
   return (
-    <AdminShell siteName={meta.siteName} copy={admin} userEmail={session.user.email}>
+    <AdminShell siteName={meta.siteName} copy={admin} userEmail={session.user.email} active="requests">
       <div className="admin-title">
         <div>
           <h1>{admin.list.title}</h1>

@@ -25,7 +25,7 @@ export async function signIn(_prev: LoginState, formData: FormData): Promise<Log
     return { error: "notAdmin" };
   }
 
-  redirect("/admin");
+  redirect("/admin/crm");
 }
 
 export async function signOut() {

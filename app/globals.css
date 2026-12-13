@@ -2194,3 +2194,269 @@ a.chip {
     transition: none !important;
   }
 }
+
+/* ─────────────────────────── CRM (pâlnia de clienți) ─────────────────────────── */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.admin-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-bottom: 12px;
+}
+.admin-nav__link {
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  text-decoration: none;
+}
+.admin-nav__link:hover {
+  background: var(--sand);
+  color: var(--ink);
+}
+.admin-nav__link[aria-current="page"] {
+  background: var(--ink);
+  color: var(--cream);
+}
+
+[data-stage="new"] {
+  --stage-c: var(--terra-dark);
+  --stage-c-soft: var(--terra-soft);
+}
+[data-stage="contacted"] {
+  --stage-c: var(--honey-dark);
+  --stage-c-soft: var(--honey-soft);
+}
+[data-stage="scheduled"] {
+  --stage-c: var(--blue-dark);
+  --stage-c-soft: var(--blue-soft);
+}
+[data-stage="paid"] {
+  --stage-c: var(--sage-dark);
+  --stage-c-soft: var(--sage-soft);
+}
+[data-stage="lost"] {
+  --stage-c: var(--ink-soft);
+  --stage-c-soft: #ece8e3;
+}
+.stage-badge,
+.source-badge {
+  display: inline-block;
+  padding: 3px 11px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.stage-badge {
+  background: var(--stage-c-soft);
+  color: var(--stage-c);
+}
+.source-badge {
+  padding: 2px 9px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  font-size: 0.76rem;
+  color: var(--ink-soft);
+}
+.source-badge[data-source="telegram"] {
+  border-color: var(--blue-soft);
+  background: var(--blue-soft);
+  color: var(--blue-dark);
+}
+.source-badge[data-source="document"] {
+  border-color: var(--plum-soft);
+  background: var(--plum-soft);
+  color: var(--plum-dark);
+}
+.crm-title__side {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+.crm-board {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(200px, 1fr));
+  gap: 14px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+.crm-column {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 14px;
+  border-top: 4px solid var(--stage-c);
+  border-radius: var(--radius-sm);
+  background: var(--sand);
+}
+.crm-column__title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--stage-c);
+}
+.crm-column__empty {
+  padding: 16px 8px;
+  border: 1px dashed var(--sand-2);
+  border-radius: 12px;
+  font-size: 0.88rem;
+  text-align: center;
+  color: var(--muted);
+}
+.crm-column__list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.crm-card {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: var(--shadow-sm);
+}
+.crm-card__name {
+  font-weight: 800;
+  color: var(--ink);
+  text-decoration: none;
+}
+.crm-card__name:hover {
+  color: var(--sage-dark);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.crm-card__phone {
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+.crm-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.stage-move {
+  display: grid;
+  gap: 8px;
+}
+.stage-move--compact {
+  padding-top: 6px;
+  border-top: 1px dashed var(--line);
+}
+.stage-move__label {
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.stage-move__row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.stage-move select {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1.5px solid var(--sand-2);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9rem;
+}
+.stage-move--compact select {
+  padding: 6px 8px;
+  font-size: 0.84rem;
+}
+.stage-move--compact .btn--small {
+  padding: 6px 12px;
+  font-size: 0.84rem;
+}
+.stage-move select:focus {
+  outline: none;
+  border-color: var(--sage);
+  box-shadow: 0 0 0 4px rgba(126, 156, 122, 0.22);
+}
+.crm-section {
+  display: grid;
+  gap: 12px;
+  padding-top: 20px;
+  border-top: 1px dashed var(--line);
+}
+.crm-history {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.crm-history__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+}
+.crm-history__item time {
+  min-width: 140px;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+.crm-muted {
+  color: var(--muted);
+}
+.notes-form {
+  display: grid;
+  gap: 12px;
+}
+.crm-new {
+  display: grid;
+  gap: 12px;
+  max-width: 560px;
+}
+.crm-form {
+  margin-top: 8px;
+}
+
+@media (max-width: 820px) {
+  .crm-board {
+    grid-template-columns: 1fr;
+    overflow-x: visible;
+  }
+}
+
+/* Cardurile din coloanele înguste nu au voie să se lățească după lista de etape. */
+.crm-card,
+.stage-move {
+  grid-template-columns: minmax(0, 1fr);
+}
+.stage-move__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.stage-move select {
+  width: 100%;
+}

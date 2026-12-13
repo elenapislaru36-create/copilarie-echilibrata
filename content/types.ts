@@ -1,4 +1,5 @@
 import type { IconName } from "@/components/Icon";
+import type { ClientSource, ClientStage } from "@/lib/crm";
 import type { FieldErrorCode, RequestField, RequestStatus } from "@/lib/requests";
 
 /*
@@ -286,6 +287,67 @@ export interface AdminCopy {
     saveError: string;
     call: string;
     notFound: string;
+  };
+  nav: { label: string; crm: string; requests: string };
+  crm: CrmCopy;
+}
+
+export interface CrmCopy {
+  metaTitle: string;
+  stageLabels: Record<ClientStage, string>;
+  sourceLabels: Record<ClientSource, string>;
+  board: {
+    title: string;
+    lead: string;
+    add: string;
+    /** Șabloane cu {count} */
+    total: { one: string; few: string; other: string };
+    columnEmpty: string;
+    loadError: string;
+  };
+  move: {
+    label: string;
+    submit: string;
+    submitting: string;
+    error: string;
+  };
+  card: {
+    back: string;
+    title: string;
+    createdAt: string;
+    updatedAt: string;
+    phone: string;
+    noPhone: string;
+    source: string;
+    message: string;
+    request: string;
+    telegram: string;
+    stage: string;
+    stageSaved: string;
+    notes: string;
+    notesHint: string;
+    saveNotes: string;
+    savingNotes: string;
+    notesSaved: string;
+    notesError: string;
+    history: string;
+    historyCreated: string;
+    historyEmpty: string;
+    notFound: string;
+  };
+  form: {
+    title: string;
+    lead: string;
+    name: string;
+    phone: string;
+    phoneHint: string;
+    notes: string;
+    notesHint: string;
+    submit: string;
+    submitting: string;
+    errorSummary: string;
+    saveError: string;
+    errors: Record<"name" | "phone", Record<FieldErrorCode, string>>;
   };
 }
 

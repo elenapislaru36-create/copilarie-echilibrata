@@ -27,7 +27,7 @@ export default async function AdminRequestPage({ params }: { params: Promise<{ i
   const status = data && isRequestStatus(data.status) ? data.status : null;
 
   return (
-    <AdminShell siteName={meta.siteName} copy={admin} userEmail={session.user.email}>
+    <AdminShell siteName={meta.siteName} copy={admin} userEmail={session.user.email} active="requests">
       <Link href="/admin" className="admin-back">
         ← {admin.detail.back}
       </Link>

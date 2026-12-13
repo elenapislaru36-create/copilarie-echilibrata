@@ -1,0 +1,157 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { AdminShell } from "@/components/admin/AdminShell";
+import { NotesForm } from "@/components/admin/NotesForm";
+import { StageMoveForm } from "@/components/admin/StageMoveForm";
+import { getAdminSession } from "@/lib/admin-auth";
+import { UUID_PATTERN, isClientStage, type ClientRow, type StageEventRow } from "@/lib/crm";
+import { formatDateTime } from "@/lib/datetime";
+import { format } from "@/lib/format";
+import { defaultLocale, getDictionary } from "@/lib/i18n";
+
+export const metadata: Metadata = { title: getDictionary(defaultLocale).admin.crm.metaTitle };
+
+export default async function CrmClientPage({ params }: { params: Promise<{ id: string }> }) {
+  const { meta, admin } = getDictionary(defaultLocale);
+  const { crm } = admin;
+  const session = await getAdminSession();
+  if (session.status !== "admin") redirect("/admin/login");
+
+  const { id } = await params;
+  const valid = UUID_PATTERN.test(id);
+
+  const [{ data: client }, { data: events }] = valid
+    ? await Promise.all([
+        session.supabase
+          .from("clients")
+          .select("id, created_at, updated_at, name, phone, source, stage, message, notes, request_id, telegram_username")
+          .eq("id", id)
+          .maybeSingle<ClientRow>(),
+        session.supabase
+          .from("client_stage_events")
+          .select("id, from_stage, to_stage, changed_at")
+          .eq("client_id", id)
+          .order("changed_at", { ascending: true })
+          .order("id", { ascending: true })
+          .returns<StageEventRow[]>(),
+      ])
+    : [{ data: null }, { data: null }];
+
+  return (
+    <AdminShell siteName={meta.siteName} copy={admin} userEmail={session.user.email} active="crm">
+      <Link href="/admin/crm" className="admin-back">
+        ← {crm.card.back}
+      </Link>
+
+      {!client || !isClientStage(client.stage) ? (
+        <p className="admin-empty">{crm.card.notFound}</p>
+      ) : (
+        <article className="admin-card admin-detail">
+          <header className="admin-detail__head">
+            <div>
+              <p className="admin-detail__label">{crm.card.title}</p>
+              <h1>{client.name}</h1>
+            </div>
+            <span className="stage-badge" data-stage={client.stage}>
+              {crm.stageLabels[client.stage]}
+            </span>
+          </header>
+
+          <dl className="admin-detail__grid">
+            <div>
+              <dt>{crm.card.phone}</dt>
+              <dd>
+                {client.phone ? (
+                  <a href={`tel:${client.phone.replace(/[^\d+]/g, "")}`}>{client.phone}</a>
+                ) : (
+                  <span className="crm-muted">{crm.card.noPhone}</span>
+                )}
+              </dd>
+            </div>
+            <div>
+              <dt>{crm.card.source}</dt>
+              <dd>
+                <span className="source-badge" data-source={client.source}>
+                  {crm.sourceLabels[client.source]}
+                </span>
+              </dd>
+            </div>
+            <div>
+              <dt>{crm.card.createdAt}</dt>
+              <dd>{formatDateTime(client.created_at)}</dd>
+            </div>
+            <div>
+              <dt>{crm.card.updatedAt}</dt>
+              <dd>{formatDateTime(client.updated_at)}</dd>
+            </div>
+            {client.telegram_username && (
+              <div>
+                <dt>{crm.card.telegram}</dt>
+                <dd>@{client.telegram_username}</dd>
+              </div>
+            )}
+            {client.message && (
+              <div className="admin-detail__wide">
+                <dt>{crm.card.message}</dt>
+                <dd className="admin-detail__comment">{client.message}</dd>
+              </div>
+            )}
+            {client.request_id && (
+              <div className="admin-detail__wide">
+                <dd>
+                  <Link href={`/admin/cereri/${client.request_id}`}>{crm.card.request} →</Link>
+                </dd>
+              </div>
+            )}
+          </dl>
+
+          <div className="crm-section">
+            <StageMoveForm
+              key={client.stage}
+              id={client.id}
+              current={client.stage}
+              labels={crm.stageLabels}
+              copy={crm.move}
+              savedText={crm.card.stageSaved}
+            />
+          </div>
+
+          <div className="crm-section">
+            <h2 className="admin-detail__label">{crm.card.history}</h2>
+            {events && events.length > 0 ? (
+              <ol className="crm-history">
+                {events.map((event) => (
+                  <li key={event.id} className="crm-history__item">
+                    <time dateTime={event.changed_at}>{formatDateTime(event.changed_at)}</time>
+                    <span>
+                      {event.from_stage ? (
+                        <>
+                          <span className="stage-badge" data-stage={event.from_stage}>
+                            {crm.stageLabels[event.from_stage]}
+                          </span>
+                          <span aria-hidden="true"> → </span>
+                          <span className="stage-badge" data-stage={event.to_stage}>
+                            {crm.stageLabels[event.to_stage]}
+                          </span>
+                        </>
+                      ) : (
+                        format(crm.card.historyCreated, { stage: crm.stageLabels[event.to_stage] })
+                      )}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p className="crm-muted">{crm.card.historyEmpty}</p>
+            )}
+          </div>
+
+          <div className="crm-section">
+            <NotesForm id={client.id} notes={client.notes} copy={crm.card} />
+          </div>
+        </article>
+      )}
+    </AdminShell>
+  );
+}

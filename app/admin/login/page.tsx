@@ -7,7 +7,7 @@ import { defaultLocale, getDictionary } from "@/lib/i18n";
 export default async function AdminLoginPage() {
   const { meta, admin } = getDictionary(defaultLocale);
   const session = await getAdminSession();
-  if (session.status === "admin") redirect("/admin");
+  if (session.status === "admin") redirect("/admin/crm");
 
   return (
     <AdminShell siteName={meta.siteName} copy={admin}>
