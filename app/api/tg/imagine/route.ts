@@ -1,6 +1,7 @@
 import { randomInt, randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { buildImagePrompt, generateImage } from "@/lib/image-generation";
+import { describeError } from "@/lib/log";
 import {
   MINIAPP_IMAGE_PROMPT_MAX,
   MINIAPP_IMAGE_PROMPT_MIN,
@@ -79,7 +80,7 @@ export async function POST(request: Request) {
     upsert: false,
   });
   if (uploadError) {
-    console.error("[imagini] Eroare la salvarea fișierului:", uploadError);
+    console.error("[imagini] Eroare la salvarea fișierului:", describeError(uploadError));
     return reply({ ok: false, error: "server" }, 500);
   }
 
@@ -90,7 +91,7 @@ export async function POST(request: Request) {
     storage_path: path,
   });
   if (insertError) {
-    console.error("[imagini] Eroare la salvarea în istorie:", insertError);
+    console.error("[imagini] Eroare la salvarea în istorie:", describeError(insertError));
     await supabase.storage.from(IMAGES_BUCKET).remove([path]);
     return reply({ ok: false, error: "server" }, 500);
   }

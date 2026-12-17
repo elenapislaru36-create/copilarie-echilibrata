@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
+import { describeError } from "@/lib/log";
 import { normalizeRequest, validateRequest, type SubmitResponse } from "@/lib/requests";
+import { getSiteOrigin } from "@/lib/site-url";
 import { createSupabaseSecretClient } from "@/lib/supabase/secret";
 import { formatRequestMessage, sendTelegramMessage } from "@/lib/telegram";
 
@@ -39,11 +41,11 @@ export async function POST(request: Request) {
     .single();
 
   if (error || !data) {
-    console.error("[cereri] Eroare la salvare:", error);
+    console.error("[cereri] Eroare la salvare:", describeError(error));
     return reply({ ok: false, error: "server" }, 500);
   }
 
-  const adminUrl = `${new URL(request.url).origin}/admin/cereri/${data.id}`;
+  const adminUrl = `${getSiteOrigin(request)}/admin/cereri/${data.id}`;
   await sendTelegramMessage(formatRequestMessage({ ...input, createdAt: data.created_at }, adminUrl));
 
   return reply({ ok: true }, 201);

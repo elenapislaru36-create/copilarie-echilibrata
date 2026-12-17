@@ -10,6 +10,7 @@ import { formatDateTime } from "@/lib/datetime";
 import { DOCUMENT_BUCKET } from "@/lib/documents";
 import { format } from "@/lib/format";
 import { defaultLocale, getDictionary } from "@/lib/i18n";
+import { describeError } from "@/lib/log";
 
 export const metadata: Metadata = { title: getDictionary(defaultLocale).admin.crm.metaTitle };
 
@@ -57,7 +58,7 @@ export default async function CrmClientPage({ params }: { params: Promise<{ id: 
       const { data: signed, error: signError } = await session.supabase.storage
         .from(DOCUMENT_BUCKET)
         .createSignedUrl(documentRow.storage_path, DOCUMENT_LINK_SECONDS);
-      if (signError) console.error("[documente] Eroare la linkul semnat:", signError);
+      if (signError) console.error("[documente] Eroare la linkul semnat:", describeError(signError));
       documentLink = { url: signed?.signedUrl ?? null, name: documentRow.original_name };
     }
   }

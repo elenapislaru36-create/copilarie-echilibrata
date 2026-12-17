@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getAdminSession } from "@/lib/admin-auth";
 import { NOTES_MAX, UUID_PATTERN, isClientStage } from "@/lib/crm";
+import { describeError } from "@/lib/log";
 import { validateField, type FieldErrorCode } from "@/lib/requests";
 
 const collapse = (value: string) => value.replace(/\s+/g, " ").trim();
@@ -45,7 +46,7 @@ export async function addClient(_prev: AddClientState, formData: FormData): Prom
     .single();
 
   if (error || !data) {
-    console.error("[crm] Eroare la adăugarea clientului:", error);
+    console.error("[crm] Eroare la adăugarea clientului:", describeError(error));
     return { errors: {}, saveError: true, values };
   }
 
@@ -65,7 +66,7 @@ export async function changeStage(_prev: StageState, formData: FormData): Promis
   const session = await requireAdmin();
   const { error } = await session.supabase.from("clients").update({ stage }).eq("id", id);
   if (error) {
-    console.error("[crm] Eroare la schimbarea etapei:", error);
+    console.error("[crm] Eroare la schimbarea etapei:", describeError(error));
     return { result: "error" };
   }
 
@@ -86,7 +87,7 @@ export async function saveNotes(_prev: NotesState, formData: FormData): Promise<
   const session = await requireAdmin();
   const { error } = await session.supabase.from("clients").update({ notes }).eq("id", id);
   if (error) {
-    console.error("[crm] Eroare la salvarea notițelor:", error);
+    console.error("[crm] Eroare la salvarea notițelor:", describeError(error));
     return { result: "error" };
   }
 

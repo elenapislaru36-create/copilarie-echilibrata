@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/admin-auth";
+import { describeError } from "@/lib/log";
+import { getSiteOrigin } from "@/lib/site-url";
 
 /**
  * Leagă Mini App de bot: pune butonul de meniu „Cerere” care deschide /tg.
@@ -19,7 +21,7 @@ export async function POST(request: Request) {
 
   // ?v=… se schimbă la fiecare publicare, ca Telegram să nu arate o copie veche a paginii din memoria lui.
   const version = (process.env.VERCEL_GIT_COMMIT_SHA ?? "").slice(0, 7) || String(Date.now());
-  const url = `${new URL(request.url).origin}/tg?v=${version}`;
+  const url = `${getSiteOrigin(request)}/tg?v=${version}`;
   const menuButton = { type: "web_app", text: "Cerere", web_app: { url } };
   const call = async (method: string, body: Record<string, unknown>) => {
     const response = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
@@ -52,7 +54,7 @@ export async function POST(request: Request) {
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch (error) {
-    console.error("[mini-app] Eroare la setarea butonului de meniu:", error);
+    console.error("[mini-app] Eroare la setarea butonului de meniu:", describeError(error));
     return NextResponse.json({ ok: false, error: "telegram" }, { status: 502 });
   }
 }
