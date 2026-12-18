@@ -1,3 +1,4 @@
+import { describeError } from "./log";
 import type { MiniAppImageStyle } from "./miniapp";
 
 /*
@@ -76,7 +77,7 @@ export async function generateImage(prompt: string, seed: number): Promise<Gener
       }
       return { bytes, contentType: contentType as GeneratedImage["contentType"] };
     } catch (error) {
-      console.error("[imagini] Eroare la generare:", error);
+      console.error("[imagini] Eroare la generare:", describeError(error));
       return null;
     }
   }

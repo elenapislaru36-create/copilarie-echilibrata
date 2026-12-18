@@ -1,4 +1,5 @@
 import { isClientStage } from "./crm";
+import { describeError } from "./log";
 import {
   MINIAPP_IMAGES_PER_DAY,
   isMiniAppImageStyle,
@@ -27,7 +28,7 @@ export async function loadUserRequests(telegramUserId: number): Promise<MiniAppR
     .limit(10);
 
   if (error) {
-    console.error("[mini-app] Eroare la citirea cererilor:", error);
+    console.error("[mini-app] Eroare la citirea cererilor:", describeError(error));
     return null;
   }
 
@@ -64,7 +65,7 @@ export async function countRecentImages(telegramUserId: number): Promise<number 
     .eq("telegram_user_id", telegramUserId)
     .gte("created_at", new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString());
   if (error) {
-    console.error("[imagini] Eroare la numărarea ilustrațiilor:", error);
+    console.error("[imagini] Eroare la numărarea ilustrațiilor:", describeError(error));
     return null;
   }
   return count ?? 0;
@@ -82,7 +83,7 @@ export async function loadUserImages(telegramUserId: number): Promise<MiniAppIma
     .order("created_at", { ascending: false })
     .limit(12);
   if (error) {
-    console.error("[imagini] Eroare la citirea istoriei:", error);
+    console.error("[imagini] Eroare la citirea istoriei:", describeError(error));
     return null;
   }
   const rows = (data ?? []).filter((row) => isMiniAppImageStyle(row.style));

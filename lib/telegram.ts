@@ -1,10 +1,7 @@
 import { formatDateTime } from "./datetime";
+import { escapeHtml } from "./escape-html";
+import { describeError } from "./log";
 import type { RequestInput } from "./requests";
-
-/** Escapează textul pentru modul HTML al Telegram. */
-function escapeHtml(value: string): string {
-  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-}
 
 export function formatRequestMessage(request: RequestInput & { createdAt: string }, adminUrl?: string): string {
   const lines = [
@@ -53,7 +50,7 @@ export async function sendTelegramMessage(text: string): Promise<boolean> {
     }
     return true;
   } catch (error) {
-    console.error("[telegram] Eroare la trimitere:", error);
+    console.error("[telegram] Eroare la trimitere:", describeError(error));
     return false;
   }
 }

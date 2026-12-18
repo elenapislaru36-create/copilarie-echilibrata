@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { formatDateTime } from "@/lib/datetime";
+import { escapeHtml } from "@/lib/escape-html";
 import { defaultLocale, getDictionary } from "@/lib/i18n";
+import { describeError } from "@/lib/log";
 import {
   MINIAPP_COMMENT_MAX,
   isMiniAppAge,
@@ -9,6 +11,7 @@ import {
 } from "@/lib/miniapp";
 import { loadUserRequests } from "@/lib/miniapp-server";
 import { validateField } from "@/lib/requests";
+import { getSiteOrigin } from "@/lib/site-url";
 import { createSupabaseSecretClient } from "@/lib/supabase/secret";
 import { sendTelegramMessage } from "@/lib/telegram";
 import { getTelegramUser, telegramDisplayName } from "@/lib/telegram-webapp";
@@ -16,8 +19,6 @@ import { getTelegramUser, telegramDisplayName } from "@/lib/telegram-webapp";
 /** Cel puțin atât între două cereri ale aceluiași utilizator, și cel mult atâtea pe zi (contra spamului). */
 const MIN_GAP_MS = 2 * 60 * 1000;
 const MAX_PER_DAY = 5;
-
-const escapeHtml = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 /**
  * Mini App: cererea părintelui. Utilizatorul se ia DOAR din initData verificat pe server
@@ -71,7 +72,7 @@ export async function POST(request: Request) {
     .gte("created_at", new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString())
     .order("created_at", { ascending: false });
   if (recentError) {
-    console.error("[mini-app] Eroare la verificarea limitei:", recentError);
+    console.error("[mini-app] Eroare la verificarea limitei:", describeError(recentError));
     return reply({ ok: false, error: "server" }, 500);
   }
   if (recent && recent.length >= MAX_PER_DAY) return reply({ ok: false, error: "daily_limit" }, 429);
@@ -104,12 +105,12 @@ export async function POST(request: Request) {
     .single();
 
   if (error || !client) {
-    console.error("[mini-app] Eroare la salvarea cererii:", error);
+    console.error("[mini-app] Eroare la salvarea cererii:", describeError(error));
     return reply({ ok: false, error: "server" }, 500);
   }
 
   // Notificare pentru proprietar, ca la cererile de pe site. O eroare aici nu pierde cererea.
-  const adminUrl = `${new URL(request.url).origin}/admin/crm/${client.id}`;
+  const adminUrl = `${getSiteOrigin(request)}/admin/crm/${client.id}`;
   await sendTelegramMessage(
     [
       "📱 <b>Cerere nouă din Telegram Mini App</b>",

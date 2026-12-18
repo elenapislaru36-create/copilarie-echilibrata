@@ -6,6 +6,7 @@ import {
   type DocumentMimeType,
   type QuestionnaireValues,
 } from "./documents";
+import { describeError } from "./log";
 
 /*
  * Recunoașterea chestionarelor de hârtie. DOAR pe server: cheile nu ajung
@@ -85,7 +86,8 @@ function cleanField(value: unknown, max: number): string {
 function toResult(json: string): RecognitionResult {
   const parsed: Record<string, unknown> = JSON.parse(json);
   if (parsed.este_chestionar !== true) {
-    console.info("[documente] Nu e chestionar:", cleanField(parsed.motiv, 300));
+    // Fără `motiv`: textul modelului poate conține un nume (de ex. de pe un act urcat din greșeală).
+    console.info("[documente] Documentul nu e un chestionar completat.");
     return { status: "not_questionnaire" };
   }
 
@@ -171,7 +173,7 @@ async function recognizeWithGemini(
 
       return toResult(text);
     } catch (error) {
-      console.error(`[documente] Nu am putut primi răspuns de la Gemini ${model}:`, error);
+      console.error(`[documente] Nu am putut primi răspuns de la Gemini ${model}:`, describeError(error));
       busy = true;
     }
   }
@@ -228,7 +230,7 @@ async function recognizeWithClaude(
     } else if (error instanceof Anthropic.APIError) {
       console.error("[documente] Eroare Claude API:", error.status, error.message);
     } else {
-      console.error("[documente] Eroare la recunoaștere:", error);
+      console.error("[documente] Eroare la recunoaștere:", describeError(error));
     }
     return { status: "error" };
   }

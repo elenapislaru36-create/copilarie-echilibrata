@@ -19,6 +19,7 @@ import {
   type QuestionnaireValues,
 } from "@/lib/documents";
 import { defaultLocale, getDictionary } from "@/lib/i18n";
+import { describeError } from "@/lib/log";
 import { validateField, type FieldErrorCode } from "@/lib/requests";
 
 async function requireAdmin() {
@@ -121,7 +122,7 @@ export async function saveDocumentClient(formData: FormData): Promise<SaveDocume
     upsert: false,
   });
   if (uploadError) {
-    console.error("[documente] Eroare la urcarea fișierului:", uploadError);
+    console.error("[documente] Eroare la urcarea fișierului:", describeError(uploadError));
     return { errors: {}, saveError: true };
   }
 
@@ -138,10 +139,12 @@ export async function saveDocumentClient(formData: FormData): Promise<SaveDocume
   });
 
   if (saveError || typeof clientId !== "string") {
-    console.error("[documente] Eroare la salvarea clientului:", saveError);
+    console.error("[documente] Eroare la salvarea clientului:", describeError(saveError));
     // Nu lăsăm fișierul fără client.
     const { error: removeError } = await storage.remove([storagePath]);
-    if (removeError) console.error("[documente] Nu am putut șterge fișierul rămas:", storagePath, removeError);
+    if (removeError) {
+      console.error("[documente] Nu am putut șterge fișierul rămas:", storagePath, describeError(removeError));
+    }
     return { errors: {}, saveError: true };
   }
 
