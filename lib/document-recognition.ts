@@ -37,7 +37,6 @@ export function getRecognitionProvider(): RecognitionProvider | null {
   return null;
 }
 
-
 export type RecognitionResult =
   | { status: "ok"; fields: QuestionnaireValues }
   | { status: "not_questionnaire" }
