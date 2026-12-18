@@ -75,4 +75,4 @@ export function validateRequest(input: RequestInput): RequestErrors {
 export type SubmitResponse =
   | { ok: true }
   | { ok: false; error: "validation"; errors: RequestErrors }
-  | { ok: false; error: "not_configured" | "server" | "bad_request" };
+  | { ok: false; error: "not_configured" | "server" | "bad_request" | "rate_limited" | "rate_limited_global" };

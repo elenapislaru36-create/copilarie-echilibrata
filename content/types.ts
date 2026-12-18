@@ -222,7 +222,13 @@ export interface UiCopy {
     fields: Record<RequestField, { label: string; placeholder: string; hint: string }>;
     errors: Record<RequestField, Record<FieldErrorCode, string>>;
     errorSummary: string;
-    serverErrors: { notConfigured: string; server: string; network: string };
+    serverErrors: {
+      notConfigured: string;
+      server: string;
+      network: string;
+      rateLimited: string;
+      rateLimitedGlobal: string;
+    };
     submit: string;
     submitting: string;
     privacy: string;

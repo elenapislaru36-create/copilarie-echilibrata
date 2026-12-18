@@ -143,6 +143,8 @@ export const ui: UiCopy = {
       notConfigured: "Formularul nu este încă activ. Vă rugăm să reveniți puțin mai târziu.",
       server: "Nu am reușit să trimitem cererea. Încercați din nou peste câteva minute.",
       network: "Se pare că nu există conexiune la internet. Verificați conexiunea și încercați din nou.",
+      rateLimited: "Am primit deja mai multe cereri de la dumneavoastră. Vă rugăm să încercați din nou mai târziu.",
+      rateLimitedGlobal: "Formularul primește prea multe cereri astăzi. Vă rugăm să încercați din nou mâine.",
     },
     submit: "Trimiteți cererea",
     submitting: "Se trimite…",
