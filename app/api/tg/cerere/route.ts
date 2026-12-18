@@ -9,16 +9,13 @@ import {
   isMiniAppTopic,
   type MiniAppSubmitResponse,
 } from "@/lib/miniapp";
-import { loadUserRequests } from "@/lib/miniapp-server";
+import { requestSlotReply } from "@/lib/miniapp-limit";
+import { claimMiniAppSlot, loadUserRequests } from "@/lib/miniapp-server";
 import { validateField } from "@/lib/requests";
 import { getSiteOrigin } from "@/lib/site-url";
 import { createSupabaseSecretClient } from "@/lib/supabase/secret";
 import { sendTelegramMessage } from "@/lib/telegram";
 import { getTelegramUser, telegramDisplayName } from "@/lib/telegram-webapp";
-
-/** Cel puțin atât între două cereri ale aceluiași utilizator, și cel mult atâtea pe zi (contra spamului). */
-const MIN_GAP_MS = 2 * 60 * 1000;
-const MAX_PER_DAY = 5;
 
 /**
  * Mini App: cererea părintelui. Utilizatorul se ia DOAR din initData verificat pe server
@@ -63,21 +60,17 @@ export async function POST(request: Request) {
     return reply({ ok: false, error: "server" }, 503);
   }
 
-  // Limita: nu mai des de o dată la 2 minute și cel mult 5 pe zi pentru același utilizator Telegram.
-  const { data: recent, error: recentError } = await supabase
-    .from("clients")
-    .select("created_at")
-    .eq("source", "telegram")
-    .eq("telegram_user_id", user.id)
-    .gte("created_at", new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString())
-    .order("created_at", { ascending: false });
-  if (recentError) {
-    console.error("[mini-app] Eroare la verificarea limitei:", describeError(recentError));
-    return reply({ ok: false, error: "server" }, 500);
+  // Limita (atomic, în Postgres): cel mult o cerere la 2 minute și 5 pe zi pentru același
+  // utilizator Telegram, cel mult 50 pe zi pentru tot Mini App-ul. Cererile simultane nu trec toate.
+  const slot = await claimMiniAppSlot("request", user.id);
+  if (slot.error) {
+    console.error("[mini-app] Eroare la verificarea limitei:", describeError(slot.error));
+    return reply({ ok: false, error: "server" }, 503);
   }
-  if (recent && recent.length >= MAX_PER_DAY) return reply({ ok: false, error: "daily_limit" }, 429);
-  if (recent?.[0] && Date.now() - new Date(recent[0].created_at as string).getTime() < MIN_GAP_MS) {
-    return reply({ ok: false, error: "too_soon" }, 429);
+  const refused = requestSlotReply(slot.data);
+  if (refused) {
+    if (refused.status === 503) console.error("[mini-app] Răspuns neașteptat de la limită.");
+    return reply({ ok: false, error: refused.error }, refused.status);
   }
 
   const { miniApp } = getDictionary(defaultLocale);

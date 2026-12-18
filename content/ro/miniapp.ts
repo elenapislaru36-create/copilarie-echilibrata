@@ -42,6 +42,7 @@ export const miniApp: MiniAppCopy = {
     comment: "Comentariul e prea lung (cel mult 500 de caractere).",
     tooSoon: "Ați trimis o cerere acum câteva minute. O vedem deja — vă contactăm curând.",
     dailyLimit: "Ați trimis deja 5 cereri azi. Vă contactăm în curând; reveniți mâine dacă mai e nevoie.",
+    globalLimit: "Primim foarte multe cereri azi. Ne puteți scrie și prin formularul de pe site sau reveniți mâine.",
     server: "Nu am putut trimite cererea. Încercați din nou peste un minut.",
   },
   success: {
@@ -84,7 +85,10 @@ export const miniApp: MiniAppCopy = {
       prompt: "Scrieți ce să desenăm (3–200 de caractere).",
       dailyLimit:
         "Ați folosit toate cele 3 ilustrații pentru azi. Reveniți mâine — limita se reînnoiește după 24 de ore.",
-      generation: "Nu am reușit să desenăm acum. Încercați din nou peste un minut — nu s-a consumat din limită.",
+      busy: "O ilustrație se desenează deja. Așteptați să fie gata.",
+      attempts: "Prea multe încercări azi. Reveniți mâine.",
+      globalLimit: "Azi s-au desenat foarte multe ilustrații. Reveniți mâine.",
+      generation: "Nu am reușit să desenăm acum. Încercați din nou peste un minut.",
       server: "Nu am putut salva ilustrația. Încercați din nou peste un minut.",
     },
     resultTitle: "Ilustrația e gata",

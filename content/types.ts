@@ -454,6 +454,7 @@ export interface MiniAppCopy {
     comment: string;
     tooSoon: string;
     dailyLimit: string;
+    globalLimit: string;
     server: string;
   };
   success: { title: string; text: string; again: string };
@@ -476,6 +477,9 @@ export interface MiniAppCopy {
     errors: {
       prompt: string;
       dailyLimit: string;
+      busy: string;
+      attempts: string;
+      globalLimit: string;
       generation: string;
       server: string;
     };

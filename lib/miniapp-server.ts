@@ -50,6 +50,30 @@ export async function loadUserRequests(telegramUserId: number): Promise<MiniAppR
   );
 }
 
+/* ───────────── Limite atomice (M2, WB1) ───────────── */
+
+/**
+ * Verifică limita și rezervă locul dintr-o singură mișcare, în Postgres (claim_miniapp_slot).
+ * Răspunsul ({ result, slot_id }) se citește cu requestSlotReply / imageSlotReply din lib/miniapp-limit.
+ */
+export async function claimMiniAppSlot(
+  kind: "request" | "image",
+  telegramUserId: number,
+): Promise<{ data: unknown; error: unknown }> {
+  const supabase = createSupabaseSecretClient();
+  if (!supabase) return { data: null, error: new Error("Supabase nu este configurat") };
+  const { data, error } = await supabase.rpc("claim_miniapp_slot", { p_kind: kind, p_user: telegramUserId });
+  return { data, error };
+}
+
+/** Închide rezervarea unei ilustrații: reușită sau eșuată. O eroare aici doar se notează în jurnal. */
+export async function finishImageSlot(slotId: number, ok: boolean): Promise<void> {
+  const supabase = createSupabaseSecretClient();
+  if (!supabase) return;
+  const { error } = await supabase.rpc("finish_miniapp_slot", { p_id: slotId, p_ok: ok });
+  if (error) console.error("[imagini] Eroare la închiderea rezervării:", describeError(error));
+}
+
 /* ───────────── Ilustrații (punctul 6) ───────────── */
 
 export const IMAGES_BUCKET = "ilustratii";
