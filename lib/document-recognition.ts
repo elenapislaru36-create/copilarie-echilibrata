@@ -7,6 +7,7 @@ import {
   type QuestionnaireValues,
 } from "./documents";
 import { describeError } from "./log";
+import type { RecognitionProvider } from "./recognition-consent";
 
 /*
  * Recunoașterea chestionarelor de hârtie. DOAR pe server: cheile nu ajung
@@ -29,9 +30,13 @@ const GEMINI_MODELS = [process.env.GEMINI_MODEL, "gemini-2.5-flash", "gemini-fla
 );
 const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models";
 
-export function isRecognitionConfigured(): boolean {
-  return Boolean(process.env.GEMINI_API_KEY || process.env.ANTHROPIC_API_KEY);
+/** Furnizorul care ar primi fotografia acum (Gemini are prioritate), sau null dacă nu e configurat niciunul. */
+export function getRecognitionProvider(): RecognitionProvider | null {
+  if (process.env.GEMINI_API_KEY) return "gemini";
+  if (process.env.ANTHROPIC_API_KEY) return "claude";
+  return null;
 }
+
 
 export type RecognitionResult =
   | { status: "ok"; fields: QuestionnaireValues }

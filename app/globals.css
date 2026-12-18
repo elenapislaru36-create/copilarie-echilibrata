@@ -2476,6 +2476,21 @@ a.chip {
   color: var(--ink-soft);
   font-size: 0.94rem;
 }
+.doc-consent {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 0.94rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.doc-consent input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+}
 .doc-review {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

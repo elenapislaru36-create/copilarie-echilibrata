@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getAdminSession } from "@/lib/admin-auth";
-import { recognizeQuestionnaire, type RecognitionResult } from "@/lib/document-recognition";
+import { getRecognitionProvider, recognizeQuestionnaire, type RecognitionResult } from "@/lib/document-recognition";
 import {
   DOCUMENT_BUCKET,
   DOCUMENT_EXTENSIONS,
@@ -20,6 +20,7 @@ import {
 } from "@/lib/documents";
 import { defaultLocale, getDictionary } from "@/lib/i18n";
 import { describeError } from "@/lib/log";
+import { RECOGNITION_CONSENT_FIELD, hasRecognitionConsent } from "@/lib/recognition-consent";
 import { validateField, type FieldErrorCode } from "@/lib/requests";
 
 async function requireAdmin() {
@@ -47,10 +48,19 @@ async function readDocument(
 
 /* ───────────── Pasul 1: recunoașterea (nu salvează nimic) ───────────── */
 
-export type RecognizeState = RecognitionResult | { status: "invalid_file"; error: FileErrorCode };
+export type RecognizeState =
+  | RecognitionResult
+  | { status: "invalid_file"; error: FileErrorCode }
+  | { status: "consent_required" };
 
 export async function recognizeDocument(formData: FormData): Promise<RecognizeState> {
   await requireAdmin();
+
+  // Fotografia pleacă la AI doar cu acordul părintelui pentru exact furnizorul care o primește acum.
+  // Verificarea e înaintea citirii fișierului: fără acord nu se trimite nimic nicăieri.
+  if (!hasRecognitionConsent(formData.get(RECOGNITION_CONSENT_FIELD), getRecognitionProvider())) {
+    return { status: "consent_required" };
+  }
 
   const document = await readDocument(formData);
   if (!document.ok) return { status: "invalid_file", error: document.error };

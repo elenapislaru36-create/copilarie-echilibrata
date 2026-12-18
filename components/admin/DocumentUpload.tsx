@@ -18,10 +18,12 @@ import {
   type QuestionnaireField,
   type QuestionnaireValues,
 } from "@/lib/documents";
+import { RECOGNITION_CONSENT_FIELD, type RecognitionProvider } from "@/lib/recognition-consent";
 
 /*
- * Pasul 1: administratorul alege fotografia sau PDF-ul; dacă recunoașterea e configurată,
- * serverul o trimite la Claude (fără să salveze nimic).
+ * Pasul 1: administratorul alege fotografia sau PDF-ul; dacă recunoașterea e configurată și a bifat
+ * acordul părintelui, serverul o trimite la AI (fără să salveze nimic). Fără acord se poate completa
+ * de mână: atunci fotografia nu pleacă nicăieri.
  * Pasul 2: ecranul de verificare. Fișierul stă în memoria browserului și se trimite din nou
  * abia la „Salvează clientul”, ca să nu rămână fișiere urcate dacă administratorul renunță.
  */
@@ -34,7 +36,7 @@ const IMAGE_TARGET_BYTES = 3 * 1024 * 1024;
 const IMAGE_MAX_SIDE = 2400;
 
 type PickError = FileErrorCode | "unreadable";
-type Notice = "notQuestionnaire" | "busy" | "recognitionError" | null;
+type Notice = "notQuestionnaire" | "busy" | "recognitionError" | "consentRequired" | null;
 
 async function prepareFile(file: File): Promise<File> {
   if (file.type === "application/pdf" || file.size <= IMAGE_TARGET_BYTES) return file;
@@ -62,16 +64,19 @@ async function prepareFile(file: File): Promise<File> {
 export function DocumentUpload({
   copy,
   fieldErrors,
-  recognitionConfigured,
+  recognitionProvider,
 }: {
   copy: CrmCopy["document"];
   fieldErrors: CrmCopy["form"]["errors"];
-  recognitionConfigured: boolean;
+  recognitionProvider: RecognitionProvider | null;
 }) {
+  const recognitionConfigured = recognitionProvider !== null;
   const [file, setFile] = useState<File | null>(null);
   const [pickError, setPickError] = useState<PickError | null>(null);
   const [notice, setNotice] = useState<Notice>(null);
   const [preparing, setPreparing] = useState(false);
+  // Acordul e pentru un singur părinte: se golește la fiecare fotografie nouă și la „Renunță”.
+  const [consent, setConsent] = useState(false);
   const [phase, setPhase] = useState<"pick" | "review">("pick");
   const [values, setValues] = useState<QuestionnaireValues>(EMPTY_QUESTIONNAIRE);
   const [extracted, setExtracted] = useState<QuestionnaireValues | null>(null);
@@ -95,6 +100,7 @@ export function DocumentUpload({
     setNotice(null);
     setPickError(null);
     setFile(null);
+    setConsent(false);
     const picked = event.target.files?.[0];
     if (!picked) return;
     if (!isDocumentMimeType(picked.type)) {
@@ -128,14 +134,19 @@ export function DocumentUpload({
       setPickError("missing");
       return;
     }
-    if (!recognitionConfigured) {
+    if (!recognitionProvider) {
       openReview(EMPTY_QUESTIONNAIRE, false);
+      return;
+    }
+    if (!consent) {
+      setNotice("consentRequired");
       return;
     }
 
     startRecognize(async () => {
       const formData = new FormData();
       formData.set("file", file);
+      formData.set(RECOGNITION_CONSENT_FIELD, recognitionProvider);
       try {
         const result = await recognizeDocument(formData);
         switch (result.status) {
@@ -145,12 +156,16 @@ export function DocumentUpload({
           case "not_configured":
             openReview(EMPTY_QUESTIONNAIRE, false);
             break;
+          case "consent_required":
+            setNotice("consentRequired");
+            break;
           case "invalid_file":
             setPickError(result.error);
             break;
           case "not_questionnaire":
             // Nu se salvează nimic: administratorul alege altă fotografie.
             setFile(null);
+            setConsent(false);
             setInputKey((key) => key + 1);
             setNotice("notQuestionnaire");
             break;
@@ -168,9 +183,20 @@ export function DocumentUpload({
     });
   }
 
+  /** Fără AI: ecranul de verificare gol, fotografia nu se trimite nicăieri până la „Salvează clientul”. */
+  function handleManual() {
+    setNotice(null);
+    if (!file) {
+      setPickError("missing");
+      return;
+    }
+    openReview(EMPTY_QUESTIONNAIRE, false);
+  }
+
   function handleCancel() {
     setPhase("pick");
     setFile(null);
+    setConsent(false);
     setValues(EMPTY_QUESTIONNAIRE);
     setExtracted(null);
     setSaveState(null);
@@ -211,7 +237,7 @@ export function DocumentUpload({
         )}
         {notice && (
           <p className="form-alert" role="alert">
-            {copy[notice]}
+            {notice === "consentRequired" ? copy.consent.required : copy[notice]}
           </p>
         )}
 
@@ -239,9 +265,40 @@ export function DocumentUpload({
           )}
         </div>
 
-        <button type="submit" className="btn btn--primary" disabled={!file || preparing || recognizing}>
-          {recognizing ? copy.recognizing : recognitionConfigured ? copy.recognize : copy.continueManual}
-        </button>
+        {recognitionProvider && (
+          <label className="doc-consent">
+            <input
+              type="checkbox"
+              checked={consent}
+              onChange={(event) => {
+                setConsent(event.target.checked);
+                setNotice(null);
+              }}
+              disabled={recognizing}
+            />
+            <span>{copy.consent[recognitionProvider]}</span>
+          </label>
+        )}
+
+        <div className="doc-review__actions">
+          <button
+            type="submit"
+            className="btn btn--primary"
+            disabled={!file || preparing || recognizing || (recognitionConfigured && !consent)}
+          >
+            {recognizing ? copy.recognizing : recognitionConfigured ? copy.recognize : copy.continueManual}
+          </button>
+          {recognitionConfigured && (
+            <button
+              type="button"
+              className="btn btn--ghost"
+              onClick={handleManual}
+              disabled={!file || preparing || recognizing}
+            >
+              {copy.manualNoAi}
+            </button>
+          )}
+        </div>
       </form>
     );
   }
