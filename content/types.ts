@@ -380,6 +380,10 @@ export interface CrmCopy {
     recognize: string;
     recognizing: string;
     continueManual: string;
+    /** Al doilea buton: deschide ecranul de verificare fără să trimită fotografia la AI */
+    manualNoAi: string;
+    /** Bifa de acord al părintelui, cu textul pentru furnizorul care primește fotografia */
+    consent: Record<"gemini" | "claude", string> & { required: string };
     preparing: string;
     fileErrors: Record<"missing" | "type" | "size" | "unreadable", string>;
     notQuestionnaire: string;

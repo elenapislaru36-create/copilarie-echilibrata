@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { DocumentUpload } from "@/components/admin/DocumentUpload";
 import { getAdminSession } from "@/lib/admin-auth";
-import { isRecognitionConfigured } from "@/lib/document-recognition";
+import { getRecognitionProvider } from "@/lib/document-recognition";
 import { defaultLocale, getDictionary } from "@/lib/i18n";
 
 export const metadata: Metadata = { title: getDictionary(defaultLocale).admin.crm.metaTitle };
@@ -26,7 +26,7 @@ export default async function DocumentUploadPage() {
         <DocumentUpload
           copy={crm.document}
           fieldErrors={crm.form.errors}
-          recognitionConfigured={isRecognitionConfigured()}
+          recognitionProvider={getRecognitionProvider()}
         />
       </div>
     </AdminShell>

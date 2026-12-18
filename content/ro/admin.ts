@@ -160,6 +160,14 @@ export const admin: AdminCopy = {
       recognize: "Recunoaște chestionarul",
       recognizing: "Se citește chestionarul…",
       continueManual: "Continuă",
+      manualNoAi: "Completez de mână, fără AI",
+      consent: {
+        gemini:
+          "Părintele a fost informat și și-a dat acordul (pe chestionar sau separat, în scris) ca fotografia să fie citită de Google Gemini, un serviciu extern gratuit. Google poate păstra și folosi conținutul pentru a-și îmbunătăți serviciile, iar oameni de la Google îl pot citi.",
+        claude:
+          "Părintele a fost informat și și-a dat acordul (pe chestionar sau separat, în scris) ca fotografia să fie citită de un serviciu AI extern (Anthropic Claude).",
+        required: "Bifați acordul părintelui sau completați câmpurile de mână, fără AI.",
+      },
       preparing: "Se pregătește fotografia…",
       fileErrors: {
         missing: "Alegeți o fotografie sau un PDF.",

@@ -8,6 +8,7 @@ import { describe, test } from "node:test";
 import { escapeHtml } from "../escape-html.ts";
 import { describeError } from "../log.ts";
 import { getSiteOrigin } from "../site-url.ts";
+import { hasRecognitionConsent } from "../recognition-consent.ts";
 
 describe("describeError", () => {
   test("eroare Supabase/Postgres: doar codul și mesajul", () => {
@@ -96,5 +97,25 @@ describe("getSiteOrigin", () => {
       assert.ok(!warning.includes("exemplu-secret"));
       assert.ok(!warning.includes("javascript"));
     }
+  });
+});
+
+describe("hasRecognitionConsent", () => {
+  test("acordul pentru exact furnizorul care primește fotografia", () => {
+    assert.equal(hasRecognitionConsent("gemini", "gemini"), true);
+    assert.equal(hasRecognitionConsent("claude", "claude"), true);
+  });
+
+  test("acord pentru alt furnizor, valoare greșită sau recunoaștere neconfigurată: refuz", () => {
+    assert.equal(hasRecognitionConsent("claude", "gemini"), false);
+    assert.equal(hasRecognitionConsent("yes", "gemini"), false);
+    assert.equal(hasRecognitionConsent("gemini", null), false);
+    assert.equal(hasRecognitionConsent(null, "gemini"), false);
+    assert.equal(hasRecognitionConsent("", "gemini"), false);
+    assert.equal(hasRecognitionConsent("on", "gemini"), false);
+    assert.equal(hasRecognitionConsent("GEMINI", "gemini"), false);
+    assert.equal(hasRecognitionConsent(" gemini", "gemini"), false);
+    assert.equal(hasRecognitionConsent(true, "gemini"), false);
+    assert.equal(hasRecognitionConsent({ name: "gemini", size: 6 }, "gemini"), false);
   });
 });
