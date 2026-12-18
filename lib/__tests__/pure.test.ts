@@ -9,6 +9,7 @@ import { escapeHtml } from "../escape-html.ts";
 import { describeError } from "../log.ts";
 import { getSiteOrigin } from "../site-url.ts";
 import { hasRecognitionConsent } from "../recognition-consent.ts";
+import { clientIp, isJsonContentType } from "../request-limit.ts";
 
 describe("describeError", () => {
   test("eroare Supabase/Postgres: doar codul și mesajul", () => {
@@ -117,5 +118,86 @@ describe("hasRecognitionConsent", () => {
     assert.equal(hasRecognitionConsent(" gemini", "gemini"), false);
     assert.equal(hasRecognitionConsent(true, "gemini"), false);
     assert.equal(hasRecognitionConsent({ name: "gemini", size: 6 }, "gemini"), false);
+  });
+});
+
+describe("clientIp", () => {
+  const ip = (headers: Record<string, string>) => clientIp(new Headers(headers));
+
+  test("un singur IP în x-forwarded-for", () => {
+    assert.equal(ip({ "x-forwarded-for": "1.2.3.4" }), "1.2.3.4");
+  });
+
+  test("o listă: se ia primul element, fără spații", () => {
+    assert.equal(ip({ "x-forwarded-for": " 1.2.3.4 , 5.6.7.8" }), "1.2.3.4");
+  });
+
+  test("fără x-forwarded-for: x-real-ip", () => {
+    assert.equal(ip({ "x-real-ip": "9.8.7.6" }), "9.8.7.6");
+  });
+
+  test("x-forwarded-for gol: x-real-ip", () => {
+    assert.equal(ip({ "x-forwarded-for": " ", "x-real-ip": "9.8.7.6" }), "9.8.7.6");
+  });
+
+  test("fără niciun antet: găleata comună „unknown”", () => {
+    assert.equal(ip({}), "unknown");
+  });
+
+  test("valoare foarte lungă: se taie la 100 de caractere", () => {
+    assert.equal(ip({ "x-forwarded-for": "a".repeat(300) }).length, 100);
+  });
+
+  test("IPv6 din același /64 dă aceeași cheie", () => {
+    const a = ip({ "x-forwarded-for": "2001:db8:1:2:aaaa::1" });
+    const b = ip({ "x-forwarded-for": "2001:db8:1:2:bbbb::9" });
+    assert.equal(a, "2001:db8:1:2::/64");
+    assert.equal(b, a);
+  });
+
+  test("IPv6 scris diferit (zerouri, majuscule) dă aceeași cheie", () => {
+    assert.equal(ip({ "x-forwarded-for": "2001:0DB8:0001:0002::5" }), "2001:db8:1:2::/64");
+  });
+
+  test("IPv6 din /64 diferite dau chei diferite", () => {
+    assert.notEqual(
+      ip({ "x-forwarded-for": "2001:db8:1:2::1" }),
+      ip({ "x-forwarded-for": "2001:db8:1:3::1" }),
+    );
+  });
+
+  test("::1 se extinde corect", () => {
+    assert.equal(ip({ "x-forwarded-for": "::1" }), "0:0:0:0::/64");
+  });
+
+  test("IPv4 scris ca IPv6 (::ffff:) rămâne IPv4", () => {
+    assert.equal(ip({ "x-forwarded-for": "::ffff:1.2.3.4" }), "1.2.3.4");
+  });
+
+  test("IPv4 rămâne neschimbat", () => {
+    assert.equal(ip({ "x-real-ip": "203.0.113.7" }), "203.0.113.7");
+  });
+});
+
+describe("isJsonContentType", () => {
+  test("application/json, cu sau fără charset, orice majuscule", () => {
+    assert.equal(isJsonContentType("application/json"), true);
+    assert.equal(isJsonContentType("application/json; charset=utf-8"), true);
+    assert.equal(isJsonContentType("Application/JSON"), true);
+    assert.equal(isJsonContentType("APPLICATION/JSON; charset=utf-8"), true);
+  });
+
+  test("restul tipurilor sunt respinse", () => {
+    for (const value of [
+      null,
+      "",
+      "text/plain",
+      "multipart/form-data; boundary=x",
+      "application/x-www-form-urlencoded",
+      "application/jsonx",
+      "application/json-patch+json",
+    ]) {
+      assert.equal(isJsonContentType(value), false, String(value));
+    }
   });
 });

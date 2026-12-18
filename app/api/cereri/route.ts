@@ -1,5 +1,7 @@
+import { createHmac } from "node:crypto";
 import { NextResponse } from "next/server";
 import { describeError } from "@/lib/log";
+import { clientIp, isJsonContentType } from "@/lib/request-limit";
 import { normalizeRequest, validateRequest, type SubmitResponse } from "@/lib/requests";
 import { getSiteOrigin } from "@/lib/site-url";
 import { createSupabaseSecretClient } from "@/lib/supabase/secret";
@@ -8,6 +10,11 @@ import { formatRequestMessage, sendTelegramMessage } from "@/lib/telegram";
 /** Primește o cerere din formularul de pe site, o salvează și anunță pe Telegram. */
 export async function POST(request: Request) {
   const reply = (body: SubmitResponse, status: number) => NextResponse.json(body, { status });
+
+  // Doar JSON: o cerere „simplă” de pe alt site (text/plain, formular) nu trece fără verificarea CORS.
+  if (!isJsonContentType(request.headers.get("content-type"))) {
+    return reply({ ok: false, error: "bad_request" }, 415);
+  }
 
   let raw: Record<string, unknown>;
   try {
@@ -29,9 +36,27 @@ export async function POST(request: Request) {
   }
 
   const supabase = createSupabaseSecretClient();
-  if (!supabase) {
+  const secretKey = process.env.SUPABASE_SECRET_KEY;
+  if (!supabase || !secretKey) {
     console.error("[cereri] Supabase nu este configurat (NEXT_PUBLIC_SUPABASE_URL / SUPABASE_SECRET_KEY).");
     return reply({ ok: false, error: "not_configured" }, 503);
+  }
+
+  // Limită: câte cereri a trimis acest vizitator și tot site-ul (atomic, în Postgres).
+  // În bază ajunge doar amprenta HMAC a IP-ului, nu IP-ul.
+  const ipHash = createHmac("sha256", secretKey)
+    .update(`cereri-limita:${clientIp(request.headers)}`)
+    .digest("hex");
+  const { data: slot, error: slotError } = await supabase.rpc("claim_request_slot", { p_ip_hash: ipHash });
+  if (slotError) {
+    console.error("[cereri] Eroare la verificarea limitei:", describeError(slotError));
+    return reply({ ok: false, error: "server" }, 503);
+  }
+  if (slot === "visitor") return reply({ ok: false, error: "rate_limited" }, 429);
+  if (slot === "global") return reply({ ok: false, error: "rate_limited_global" }, 429);
+  if (slot !== "ok") {
+    console.error("[cereri] Răspuns neașteptat de la limită:", typeof slot);
+    return reply({ ok: false, error: "server" }, 503);
   }
 
   const { data, error } = await supabase

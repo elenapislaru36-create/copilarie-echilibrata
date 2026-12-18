@@ -98,6 +98,10 @@ export function RequestForm({ copy }: { copy: UiCopy["request"] }) {
         setShowSummary(true);
       } else if (result && !result.ok && result.error === "not_configured") {
         setServerError("notConfigured");
+      } else if (result && !result.ok && result.error === "rate_limited") {
+        setServerError("rateLimited");
+      } else if (result && !result.ok && result.error === "rate_limited_global") {
+        setServerError("rateLimitedGlobal");
       } else {
         setServerError("server");
       }
