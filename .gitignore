@@ -8,8 +8,20 @@ next-env.d.ts
 *.tsbuildinfo
 
 # env (секреты Supabase и т.п. — только в .env.local / Vercel)
+# orice fișier .env (.env.production, .env.test, ...), în afară de modelul fără valori
 .env
-.env*.local
+.env.*
+!.env.example
+
+# chei și certificate
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Supabase CLI: fișiere locale (pot conține date de conectare la proiect)
+supabase/.temp/
+supabase/.branches/
 
 # vercel
 .vercel
@@ -22,13 +34,20 @@ next-env.d.ts
 
 # misc
 .DS_Store
+Thumbs.db
 npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+/coverage/
 
 # capturi pentru tema (nu se urcă pe GitHub)
 capturi-tema/
 
 # raportul auditului de securitate: descrie punctele slabe ale site-ului, nu se urcă pe GitHub
-security-audit.md
+security-audit*.md
+
+# planurile sesiunilor Claude (vibe-flow)
 /.plans/
 
 # harta codului: indexul se generează automat; doar ARCHITECTURE.md e scris de mână
