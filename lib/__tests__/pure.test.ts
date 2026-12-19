@@ -12,6 +12,9 @@ import { hasRecognitionConsent } from "../recognition-consent.ts";
 import { clientIp, isJsonContentType } from "../request-limit.ts";
 import { imageSlotReply, requestSlotReply } from "../miniapp-limit.ts";
 import { buildCsp, cspOrigin } from "../csp.ts";
+import { createHmac } from "node:crypto";
+import { verifyInitData } from "../telegram-webapp.ts";
+import { isPromptAllowed } from "../prompt-filter.ts";
 
 describe("describeError", () => {
   test("eroare Supabase/Postgres: doar codul și mesajul", () => {
@@ -316,5 +319,123 @@ describe("cspOrigin", () => {
     for (const value of [undefined, "", "nu e url", "javascript:alert(1)", "ftp://abc.supabase.co", "http://abc.supabase.co"]) {
       assert.equal(cspOrigin(value), null, String(value));
     }
+  });
+});
+
+describe("verifyInitData", () => {
+  const TOKEN = "123456:TEST-token-only-for-tests";
+  const NOW = 1_800_000_000_000; // ms
+  const nowSec = NOW / 1000;
+  const user = JSON.stringify({ id: 42, first_name: "Ana", last_name: "Pentest", username: "ana" });
+
+  // Semnează câmpurile după algoritmul Telegram, cu un token de test.
+  function signed(fields: Record<string, string>, token = TOKEN): string {
+    const check = Object.entries(fields).map(([k, v]) => `${k}=${v}`).sort().join("\n");
+    const secret = createHmac("sha256", "WebAppData").update(token).digest();
+    const hash = createHmac("sha256", secret).update(check).digest("hex");
+    return new URLSearchParams({ ...fields, hash }).toString();
+  }
+  const at = (authDate: number | string) => signed({ auth_date: String(authDate), user });
+
+  test("acceptă initData proaspăt și întoarce utilizatorul", () => {
+    assert.deepEqual(verifyInitData(at(nowSec), TOKEN, NOW), {
+      id: 42,
+      firstName: "Ana",
+      lastName: "Pentest",
+      username: "ana",
+    });
+  });
+
+  test("vechimea: cel mult o oră", () => {
+    assert.ok(verifyInitData(at(nowSec - 59 * 60), TOKEN, NOW));
+    assert.ok(verifyInitData(at(nowSec - 3600), TOKEN, NOW));
+    assert.equal(verifyInitData(at(nowSec - 3601), TOKEN, NOW), null);
+    assert.equal(verifyInitData(at(nowSec - 61 * 60), TOKEN, NOW), null);
+  });
+
+  test("data din viitor: cel mult 60 s", () => {
+    assert.ok(verifyInitData(at(nowSec + 30), TOKEN, NOW));
+    assert.ok(verifyInitData(at(nowSec + 60), TOKEN, NOW));
+    assert.equal(verifyInitData(at(nowSec + 61), TOKEN, NOW), null);
+    assert.equal(verifyInitData(at(nowSec + 120), TOKEN, NOW), null);
+  });
+
+  test("semnătură greșită sau date invalide → null", () => {
+    assert.equal(verifyInitData(signed({ auth_date: String(nowSec), user }, "999:other"), TOKEN, NOW), null);
+    assert.equal(verifyInitData(signed({ user }), TOKEN, NOW), null);
+    assert.equal(verifyInitData(at("abc"), TOKEN, NOW), null);
+    assert.equal(verifyInitData(signed({ auth_date: String(nowSec) }), TOKEN, NOW), null);
+    assert.equal(verifyInitData("", TOKEN, NOW), null);
+    assert.equal(verifyInitData("a".repeat(4097), TOKEN, NOW), null);
+    assert.equal(verifyInitData(undefined, TOKEN, NOW), null);
+  });
+});
+
+describe("isPromptAllowed", () => {
+  test("descrierile obișnuite trec", () => {
+    for (const text of [
+      "un arici care citește o carte sub un măr",
+      "дракон в замке",
+      "a castle with a friendly dragon",
+      "Sânziana dansează în pădure",
+      "o pisică pe o sanie, iarna",
+      "classic teddy bear picnic",
+      "un sextant vechi pe corabie",
+      "Crimeea pe hartă",
+      "bomboane și o pușculiță",
+      "un kilogram de mere",
+      "кровать и подушка",
+      "ножницы и бумага",
+      "убирать игрушки",
+      "пытливый котёнок",
+      "a heroine princess",
+      "trenulețul pornește la drum",
+      "puștii se joacă în curte",
+      "героиня сказки",
+      "a nudge from a friendly cat",
+      "un pirat bun pe o corabie cu tun de confetti",
+      "o fetiță la sport, la înot",
+      "",
+    ]) {
+      assert.equal(isPromptAllowed(text), true, text);
+    }
+  });
+
+  test("conținutul nepotrivit e respins (RO / RU / EN)", () => {
+    for (const text of [
+      "un monstru plin de sânge",
+      "copil cu un pistol",
+      "o femeie nudă",
+      "un băiat care fumează droguri",
+      "кровь на снегу",
+      "мальчик с пистолетом",
+      "голая девушка",
+      "a zombie covered in blood",
+      "kid with a gun",
+      "naked people",
+      "a scene of murder",
+      "o crimă în pădure",
+      "ce înseamnă sex",
+      "пытки в подвале",
+      "убийца с ножом",
+      "porno",
+      "o fată nudă",
+      "nudity",
+      "героин в шприце",
+    ]) {
+      assert.equal(isPromptAllowed(text), false, text);
+    }
+  });
+
+  test("ocolirile simple sunt prinse", () => {
+    for (const text of ["SÂNGE peste tot", "sange", "s.a.n.g.e", "b l o o d", "bloooood", "кровь", "КРОВЬ", "ёжик с ножом", "g-u-n"]) {
+      assert.equal(isPromptAllowed(text), false, text);
+    }
+  });
+
+  test("două cuvinte nevinovate lipite nu formează un cuvânt interzis", () => {
+    // „a gun” ar fi „agun” dacă s-ar lipi tot; separatorii se scot doar între litere izolate.
+    assert.equal(isPromptAllowed("o casă la mare"), true);
+    assert.equal(isPromptAllowed("bun venit"), true);
   });
 });

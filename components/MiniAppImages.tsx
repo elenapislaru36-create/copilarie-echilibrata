@@ -66,6 +66,7 @@ export function MiniAppImages({ copy, initData, initialImages, initialLeft, onUn
       if (typeof result.imagesLeft === "number") setLeft(result.imagesLeft);
       if (result.error === "unauthorized") onUnauthorized();
       else if (result.error === "validation") setError(copy.errors.prompt);
+      else if (result.error === "blocked") setError(copy.errors.blocked);
       else if (result.error === "daily_limit") setError(copy.errors.dailyLimit);
       else if (result.error === "busy") setError(copy.errors.busy);
       else if (result.error === "attempts") setError(copy.errors.attempts);
@@ -87,7 +88,7 @@ export function MiniAppImages({ copy, initData, initialImages, initialLeft, onUn
           <p className="tg-muted">{copy.lead}</p>
         </div>
 
-        <div className="field" data-invalid={error === copy.errors.prompt ? "true" : undefined}>
+        <div className="field" data-invalid={error === copy.errors.prompt || error === copy.errors.blocked ? "true" : undefined}>
           <label htmlFor="tg-image-prompt">{copy.promptLabel}</label>
           <textarea
             id="tg-image-prompt"
@@ -96,7 +97,11 @@ export function MiniAppImages({ copy, initData, initialImages, initialLeft, onUn
             placeholder={copy.promptPlaceholder}
             onChange={(event) => setPrompt(event.target.value)}
             disabled={busy}
+            aria-describedby="tg-image-prompt-hint"
           />
+          <span id="tg-image-prompt-hint" className="field__hint">
+            {copy.promptHint}
+          </span>
         </div>
 
         <fieldset className="tg-choices">
