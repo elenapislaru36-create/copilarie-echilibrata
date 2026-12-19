@@ -67,6 +67,9 @@ export function MiniAppImages({ copy, initData, initialImages, initialLeft, onUn
       if (result.error === "unauthorized") onUnauthorized();
       else if (result.error === "validation") setError(copy.errors.prompt);
       else if (result.error === "daily_limit") setError(copy.errors.dailyLimit);
+      else if (result.error === "busy") setError(copy.errors.busy);
+      else if (result.error === "attempts") setError(copy.errors.attempts);
+      else if (result.error === "global_limit") setError(copy.errors.globalLimit);
       else if (result.error === "generation") setError(copy.errors.generation);
       else setError(copy.errors.server);
     } catch {

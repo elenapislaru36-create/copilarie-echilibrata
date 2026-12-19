@@ -129,6 +129,7 @@ export function MiniApp({ copy }: { copy: MiniAppCopy }) {
         setErrors(fieldErrors);
       } else if (result.error === "too_soon") setAlert(copy.errors.tooSoon);
       else if (result.error === "daily_limit") setAlert(copy.errors.dailyLimit);
+      else if (result.error === "global_limit") setAlert(copy.errors.globalLimit);
       else setAlert(copy.errors.server);
     } catch {
       setAlert(copy.errors.server);

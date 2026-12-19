@@ -36,7 +36,7 @@ export type MiniAppSubmitResponse =
   | { ok: true; requests: MiniAppRequest[] }
   | {
       ok: false;
-      error: "unauthorized" | "validation" | "too_soon" | "daily_limit" | "server";
+      error: "unauthorized" | "validation" | "too_soon" | "daily_limit" | "global_limit" | "server";
       fields?: Partial<Record<"age" | "topic" | "phone" | "comment", string>>;
     };
 
@@ -72,6 +72,14 @@ export type MiniAppImageResponse =
     }
   | {
       ok: false;
-      error: "unauthorized" | "validation" | "daily_limit" | "generation" | "server";
+      error:
+        | "unauthorized"
+        | "validation"
+        | "daily_limit"
+        | "busy"
+        | "attempts"
+        | "global_limit"
+        | "generation"
+        | "server";
       imagesLeft?: number;
     };

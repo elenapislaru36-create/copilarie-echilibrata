@@ -9,7 +9,14 @@ import {
   isMiniAppImageStyle,
   type MiniAppImageResponse,
 } from "@/lib/miniapp";
-import { IMAGES_BUCKET, countRecentImages, loadUserImages } from "@/lib/miniapp-server";
+import { imageSlotReply } from "@/lib/miniapp-limit";
+import {
+  IMAGES_BUCKET,
+  claimMiniAppSlot,
+  countRecentImages,
+  finishImageSlot,
+  loadUserImages,
+} from "@/lib/miniapp-server";
 import { createSupabaseSecretClient } from "@/lib/supabase/secret";
 import { getTelegramUser } from "@/lib/telegram-webapp";
 
@@ -24,7 +31,7 @@ const EXTENSIONS = {
 
 /**
  * Mini App: generează o ilustrație pentru copil.
- * 1) utilizatorul se ia DOAR din initData verificat; 2) limita: 3 în 24 de ore pentru fiecare utilizator;
+ * 1) utilizatorul se ia DOAR din initData verificat; 2) limita se rezervă atomic înainte de generare (claim_miniapp_slot);
  * 3) modelul e apelat de pe server; 4) imaginea se salvează în Storage (privat) și în istoria lui.
  */
 export async function POST(request: Request) {
@@ -58,21 +65,37 @@ export async function POST(request: Request) {
   const supabase = createSupabaseSecretClient();
   if (!supabase) return reply({ ok: false, error: "server" }, 503);
 
-  // Limita se verifică ÎNAINTE de a chema modelul, ca să nu consumăm nimic peste ea.
-  const used = await countRecentImages(user.id);
-  if (used === null) return reply({ ok: false, error: "server" }, 500);
-  if (used >= MINIAPP_IMAGES_PER_DAY) return reply({ ok: false, error: "daily_limit", imagesLeft: 0 }, 429);
+  // Limita se verifică și locul se REZERVĂ (atomic, în Postgres) ÎNAINTE de a chema modelul:
+  // 3 reușite și 6 încercări pe zi, o singură generare în curs, 40 de încercări pe zi pentru tot site-ul.
+  const claim = await claimMiniAppSlot("image", user.id);
+  if (claim.error) {
+    console.error("[imagini] Eroare la verificarea limitei:", describeError(claim.error));
+    return reply({ ok: false, error: "server" }, 503);
+  }
+  const slot = imageSlotReply(claim.data);
+  if (!slot.ok) {
+    if (slot.status === 503) {
+      console.error("[imagini] Răspuns neașteptat de la limită.");
+      return reply({ ok: false, error: "server" }, 503);
+    }
+    const usedNow = await countRecentImages(user.id);
+    const imagesLeft = usedNow === null ? 0 : Math.max(0, MINIAPP_IMAGES_PER_DAY - usedNow);
+    return reply({ ok: false, error: slot.error, imagesLeft }, 429);
+  }
 
+  const used = (await countRecentImages(user.id)) ?? 0;
   const image = await generateImage(buildImagePrompt(description, style), randomInt(1, 2_000_000_000));
-  if (!image)
+  if (!image) {
+    await finishImageSlot(slot.slotId, false);
     return reply(
       {
         ok: false,
         error: "generation",
-        imagesLeft: MINIAPP_IMAGES_PER_DAY - used,
+        imagesLeft: Math.max(0, MINIAPP_IMAGES_PER_DAY - used),
       },
       502,
     );
+  }
 
   const path = `${user.id}/${randomUUID()}.${EXTENSIONS[image.contentType]}`;
   const { error: uploadError } = await supabase.storage.from(IMAGES_BUCKET).upload(path, image.bytes, {
@@ -81,6 +104,7 @@ export async function POST(request: Request) {
   });
   if (uploadError) {
     console.error("[imagini] Eroare la salvarea fișierului:", describeError(uploadError));
+    await finishImageSlot(slot.slotId, false);
     return reply({ ok: false, error: "server" }, 500);
   }
 
@@ -93,8 +117,10 @@ export async function POST(request: Request) {
   if (insertError) {
     console.error("[imagini] Eroare la salvarea în istorie:", describeError(insertError));
     await supabase.storage.from(IMAGES_BUCKET).remove([path]);
+    await finishImageSlot(slot.slotId, false);
     return reply({ ok: false, error: "server" }, 500);
   }
+  await finishImageSlot(slot.slotId, true);
 
   const images = (await loadUserImages(user.id)) ?? [];
   const created = images[0]; // cea mai nouă

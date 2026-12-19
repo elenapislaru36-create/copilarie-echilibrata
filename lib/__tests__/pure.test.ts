@@ -10,6 +10,7 @@ import { describeError } from "../log.ts";
 import { getSiteOrigin } from "../site-url.ts";
 import { hasRecognitionConsent } from "../recognition-consent.ts";
 import { clientIp, isJsonContentType } from "../request-limit.ts";
+import { imageSlotReply, requestSlotReply } from "../miniapp-limit.ts";
 
 describe("describeError", () => {
   test("eroare Supabase/Postgres: doar codul și mesajul", () => {
@@ -198,6 +199,52 @@ describe("isJsonContentType", () => {
       "application/json-patch+json",
     ]) {
       assert.equal(isJsonContentType(value), false, String(value));
+    }
+  });
+});
+
+describe("requestSlotReply", () => {
+  test("ok → null (cererea poate fi salvată)", () => {
+    assert.equal(requestSlotReply({ result: "ok", slot_id: null }), null);
+  });
+
+  test("limitele → 429 cu eroarea potrivită", () => {
+    assert.deepEqual(requestSlotReply({ result: "too_soon" }), { status: 429, error: "too_soon" });
+    assert.deepEqual(requestSlotReply({ result: "daily_limit" }), { status: 429, error: "daily_limit" });
+    assert.deepEqual(requestSlotReply({ result: "global_limit" }), { status: 429, error: "global_limit" });
+  });
+
+  test("orice altă formă → 503 (fail-closed)", () => {
+    for (const data of [null, undefined, [], [{ result: "ok" }], "ok", {}, { result: "zzz" }, { result: 1 }, { result: "busy" }]) {
+      assert.deepEqual(requestSlotReply(data), { status: 503, error: "server" }, JSON.stringify(data));
+    }
+  });
+});
+
+describe("imageSlotReply", () => {
+  test("ok cu slot_id → rezervarea", () => {
+    assert.deepEqual(imageSlotReply({ result: "ok", slot_id: 7 }), { ok: true, slotId: 7 });
+  });
+
+  test("limitele → 429 cu eroarea potrivită", () => {
+    for (const error of ["busy", "daily_limit", "attempts", "global_limit"] as const) {
+      assert.deepEqual(imageSlotReply({ result: error, slot_id: null }), { ok: false, status: 429, error });
+    }
+  });
+
+  test("ok fără slot_id valid → 503", () => {
+    for (const slot of [undefined, 0, -1, 1.5, "7", null, Number.MAX_SAFE_INTEGER + 2]) {
+      assert.deepEqual(
+        imageSlotReply({ result: "ok", slot_id: slot }),
+        { ok: false, status: 503, error: "server" },
+        String(slot),
+      );
+    }
+  });
+
+  test("orice altă formă → 503 (fail-closed)", () => {
+    for (const data of [null, [], [{ result: "ok", slot_id: 7 }], "ok", {}, { result: "zzz" }, { result: "too_soon" }]) {
+      assert.deepEqual(imageSlotReply(data), { ok: false, status: 503, error: "server" }, JSON.stringify(data));
     }
   });
 });
