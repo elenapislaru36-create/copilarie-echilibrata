@@ -16,6 +16,8 @@ export const admin: AdminCopy = {
     submitting: "Se verifică…",
     invalid: "Emailul sau parola nu sunt corecte.",
     notAdmin: "Acest cont nu are drept de administrator.",
+    tooMany: "Prea multe încercări. Încercați din nou peste 15 minute.",
+    unavailable: "Intrarea nu este disponibilă acum. Încercați din nou peste un minut.",
   },
   password: {
     link: "Parola",

@@ -9,7 +9,9 @@ import { escapeHtml } from "../escape-html.ts";
 import { describeError } from "../log.ts";
 import { getSiteOrigin } from "../site-url.ts";
 import { hasRecognitionConsent } from "../recognition-consent.ts";
-import { clientIp, isJsonContentType } from "../request-limit.ts";
+import { clientIp, formSlotReply, isJsonContentType } from "../request-limit.ts";
+import { loginAttemptHashes, loginSlotReply } from "../login-limit.ts";
+import { adminCookieOptions } from "../supabase/cookie-options.ts";
 import { imageSlotReply, requestSlotReply } from "../miniapp-limit.ts";
 import { buildCsp, cspOrigin } from "../csp.ts";
 import { createHmac } from "node:crypto";
@@ -437,5 +439,90 @@ describe("isPromptAllowed", () => {
     // „a gun” ar fi „agun” dacă s-ar lipi tot; separatorii se scot doar între litere izolate.
     assert.equal(isPromptAllowed("o casă la mare"), true);
     assert.equal(isPromptAllowed("bun venit"), true);
+  });
+});
+
+describe("formSlotReply", () => {
+  test("ok → null; limitele → 429; prima atingere a plafonului → alertă", () => {
+    assert.equal(formSlotReply("ok"), null);
+    assert.deepEqual(formSlotReply("visitor"), { status: 429, error: "rate_limited", alert: false });
+    assert.deepEqual(formSlotReply("global"), { status: 429, error: "rate_limited_global", alert: false });
+    assert.deepEqual(formSlotReply("global_alert"), { status: 429, error: "rate_limited_global", alert: true });
+  });
+
+  test("orice altceva → 503 (fail-closed)", () => {
+    for (const value of [null, undefined, [], {}, "zzz", "OK", 1]) {
+      assert.deepEqual(formSlotReply(value), { status: 503, error: "server", alert: false }, JSON.stringify(value));
+    }
+  });
+});
+
+describe("loginAttemptHashes", () => {
+  const SECRET = "secret-de-test";
+  const HEX64 = /^[0-9a-f]{64}$/;
+
+  test("trei amprente hex de 64, fără IP sau email în clar", () => {
+    const h = loginAttemptHashes(SECRET, "203.0.113.7", "admin@exemplu.md");
+    for (const value of [h.ip, h.pair, h.email]) {
+      assert.match(value, HEX64);
+      assert.ok(!value.includes("203.0.113.7") && !value.includes("admin"));
+    }
+    assert.equal(new Set([h.ip, h.pair, h.email]).size, 3);
+  });
+
+  test("emailul se normalizează (spații, majuscule)", () => {
+    assert.deepEqual(
+      loginAttemptHashes(SECRET, "203.0.113.7", "  Admin@Exemplu.MD "),
+      loginAttemptHashes(SECRET, "203.0.113.7", "admin@exemplu.md"),
+    );
+  });
+
+  test("alt IP → alt ip și pair, același email; alt email sau alt secret → altele", () => {
+    const a = loginAttemptHashes(SECRET, "203.0.113.7", "admin@exemplu.md");
+    const b = loginAttemptHashes(SECRET, "198.51.100.2", "admin@exemplu.md");
+    assert.notEqual(a.ip, b.ip);
+    assert.notEqual(a.pair, b.pair);
+    assert.equal(a.email, b.email);
+    const c = loginAttemptHashes(SECRET, "203.0.113.7", "altcineva@exemplu.md");
+    assert.equal(a.ip, c.ip);
+    assert.notEqual(a.pair, c.pair);
+    assert.notEqual(a.email, c.email);
+    const d = loginAttemptHashes("alt-secret", "203.0.113.7", "admin@exemplu.md");
+    assert.notEqual(a.ip, d.ip);
+    assert.notEqual(a.email, d.email);
+  });
+});
+
+describe("loginSlotReply", () => {
+  test("ok / limited; orice altceva → error (fail-closed)", () => {
+    assert.equal(loginSlotReply("ok"), "ok");
+    assert.equal(loginSlotReply("limited"), "limited");
+    for (const value of [null, undefined, [], {}, "zzz", "LIMITED", "OK"]) {
+      assert.equal(loginSlotReply(value), "error", JSON.stringify(value));
+    }
+  });
+});
+
+describe("adminCookieOptions", () => {
+  test("cookie scris → 7 zile, HttpOnly, Lax, path /", () => {
+    const out = adminCookieOptions({ path: "/", sameSite: "lax", httpOnly: false, maxAge: 400 * 24 * 60 * 60 }, true);
+    assert.equal(out.maxAge, 7 * 24 * 60 * 60);
+    assert.equal(out.httpOnly, true);
+    assert.equal(out.sameSite, "lax");
+    assert.equal(out.path, "/");
+    assert.equal(out.secure, true);
+  });
+
+  test("ștergerea (maxAge 0) rămâne ștergere", () => {
+    const out = adminCookieOptions({ path: "/", maxAge: 0 }, false);
+    assert.equal(out.maxAge, 0);
+    assert.equal(out.httpOnly, true);
+    assert.equal(out.secure, false);
+  });
+
+  test("fără opțiuni → tot 7 zile și HttpOnly", () => {
+    const out = adminCookieOptions(undefined, true);
+    assert.equal(out.maxAge, 7 * 24 * 60 * 60);
+    assert.equal(out.httpOnly, true);
   });
 });

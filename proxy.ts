@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { buildCsp, cspOrigin } from "@/lib/csp";
+import { adminCookieOptions } from "@/lib/supabase/cookie-options";
 
 /**
  * Rulează înaintea fiecărei pagini:
@@ -38,7 +39,9 @@ export async function proxy(request: NextRequest) {
   const isAdmin = path === "/admin" || path.startsWith("/admin/");
   if (!isAdmin || !url || !key) return response;
 
+  const secure = process.env.NODE_ENV === "production";
   const supabase = createServerClient(url, key, {
+    cookieOptions: { httpOnly: true, secure, sameSite: "lax", path: "/" },
     cookies: {
       getAll() {
         return request.cookies.getAll();
@@ -46,7 +49,9 @@ export async function proxy(request: NextRequest) {
       setAll(cookiesToSet, headers) {
         cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
         response = forward();
-        cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+        cookiesToSet.forEach(({ name, value, options }) =>
+          response.cookies.set(name, value, adminCookieOptions(options, secure)),
+        );
         Object.entries(headers ?? {}).forEach(([header, value]) => response.headers.set(header, value));
       },
     },

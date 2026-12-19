@@ -1,7 +1,7 @@
 import { createHmac } from "node:crypto";
 import { NextResponse } from "next/server";
 import { describeError } from "@/lib/log";
-import { clientIp, isJsonContentType } from "@/lib/request-limit";
+import { clientIp, formSlotReply, isJsonContentType } from "@/lib/request-limit";
 import { normalizeRequest, validateRequest, type SubmitResponse } from "@/lib/requests";
 import { getSiteOrigin } from "@/lib/site-url";
 import { createSupabaseSecretClient } from "@/lib/supabase/secret";
@@ -52,11 +52,21 @@ export async function POST(request: Request) {
     console.error("[cereri] Eroare la verificarea limitei:", describeError(slotError));
     return reply({ ok: false, error: "server" }, 503);
   }
-  if (slot === "visitor") return reply({ ok: false, error: "rate_limited" }, 429);
-  if (slot === "global") return reply({ ok: false, error: "rate_limited_global" }, 429);
-  if (slot !== "ok") {
-    console.error("[cereri] Răspuns neașteptat de la limită:", typeof slot);
-    return reply({ ok: false, error: "server" }, 503);
+  const refused = formSlotReply(slot);
+  if (refused) {
+    if (refused.status === 503) console.error("[cereri] Răspuns neașteptat de la limită:", typeof slot);
+    if (refused.alert) {
+      // Prima atingere a plafonului zilnic: proprietara află imediat (posibil atac sau o zi foarte aglomerată).
+      const sent = await sendTelegramMessage(
+        "⚠️ Formularul de pe site a atins limita zilnică (300 de cereri în 24 de ore). Cererile noi sunt refuzate până scade numărul. Verificați cererile din CRM: dacă sunt false, poate fi un atac.",
+      );
+      if (!sent) {
+        console.error("[cereri] Alerta de plafon nu a fost trimisă în Telegram; o eliberez pentru reîncercare.");
+        const { error: releaseError } = await supabase.rpc("release_request_alert");
+        if (releaseError) console.error("[cereri] Eroare la eliberarea alertei:", describeError(releaseError));
+      }
+    }
+    return reply({ ok: false, error: refused.error }, refused.status);
   }
 
   const { data, error } = await supabase
