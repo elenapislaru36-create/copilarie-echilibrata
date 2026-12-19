@@ -389,6 +389,10 @@ describe("isPromptAllowed", () => {
       "убирать игрушки",
       "пытливый котёнок",
       "a heroine princess",
+      "trenulețul pornește la drum",
+      "puștii se joacă în curte",
+      "героиня сказки",
+      "a nudge from a friendly cat",
       "un pirat bun pe o corabie cu tun de confetti",
       "o fetiță la sport, la înot",
       "",
@@ -414,6 +418,10 @@ describe("isPromptAllowed", () => {
       "ce înseamnă sex",
       "пытки в подвале",
       "убийца с ножом",
+      "porno",
+      "o fată nudă",
+      "nudity",
+      "героин в шприце",
     ]) {
       assert.equal(isPromptAllowed(text), false, text);
     }

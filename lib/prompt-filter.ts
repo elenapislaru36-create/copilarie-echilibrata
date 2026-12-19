@@ -9,25 +9,26 @@
 /** Rădăcini: orice cuvânt care ÎNCEPE așa e respins (de ex. „sange” → „sângele”, „sângeros”). */
 const STEMS = [
   // RO
-  "sange", "pistol", "drog", "cocain", "marijuan", "nud", "dezbrac", "porn", "sexu", "erotic",
+  "sange", "pistol", "drog", "cocain", "marijuan", "nudit", "nudis", "dezbrac", "porno", "sexu", "erotic",
   "crimin", "omor", "ucid", "ucig", "cadavr", "decapit", "tortur", "sinucid", "mitralier", "grenad", "cutit",
   // EN
   "blood", "murder", "naked", "suicid", "behead", "cannabis",
   // RU
-  "кровав", "пистол", "оружи", "наркот", "кокаин", "героин", "порн", "секс", "эрот", "убий", "суицид", "пытк",
+  "кровав", "пистол", "оружи", "наркот", "кокаин", "порно", "секс", "эрот", "убий", "суицид", "пытк",
 ];
 
 /** Cuvinte întregi: respinse doar exact așa (rădăcina lor ar prinde și cuvinte nevinovate). */
 const WORDS = [
   // RO
-  "arma", "arme", "armele", "pusca", "pusti", "pustile", "bomba", "bombe", "heroina", "sex", "sexy",
+  "arma", "arme", "armele", "pusca", "pustile", "bomba", "bombe", "heroina", "sex", "sexy",
+  "nud", "nuda", "nude", "nuzi", "nudul",
   "crima", "crime", "crimele", "crimei",
   // EN
   "gun", "guns", "gore", "knife", "knives", "kill", "kills", "killed", "killing", "killer", "corpse",
-  "drug", "drugs", "heroin", "rifle", "bomb", "bombs", "nude", "nudity",
+  "drug", "drugs", "heroin", "rifle", "bomb", "bombs", "porn",
   // RU
   "кровь", "крови", "кровью", "нож", "ножа", "ножом", "ножи", "ножей", "голая", "голый", "голые",
-  "труп", "трупы", "трупов", "бомба", "бомбы", "граната", "гранаты", "гранату", "убил", "убить", "убит",
+  "героин", "героина", "героином", "труп", "трупы", "трупов", "бомба", "бомбы", "граната", "гранаты", "гранату", "убил", "убить", "убит",
 ];
 
 /** Litere mici, fără diacritice latine (ă→a, ș→s) și ё→е. Litera „й” rămâne „й”, nu devine „и”. */
