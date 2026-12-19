@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { connection } from "next/server";
 import { Fraunces, Nunito } from "next/font/google";
 import type { ReactNode } from "react";
 import { defaultLocale, getDictionary } from "@/lib/i18n";
@@ -36,7 +37,9 @@ export const viewport: Viewport = {
   themeColor: "#FBF7F0",
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  // Paginile se generează la fiecare cerere: doar așa primesc scripturile nonce-ul din CSP (vezi proxy.ts).
+  await connection();
   return (
     <html lang={dictionary.locale} className={`${display.variable} ${body.variable}`}>
       <body>{children}</body>

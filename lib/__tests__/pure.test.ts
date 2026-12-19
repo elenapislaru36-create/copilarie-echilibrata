@@ -11,6 +11,7 @@ import { getSiteOrigin } from "../site-url.ts";
 import { hasRecognitionConsent } from "../recognition-consent.ts";
 import { clientIp, isJsonContentType } from "../request-limit.ts";
 import { imageSlotReply, requestSlotReply } from "../miniapp-limit.ts";
+import { buildCsp, cspOrigin } from "../csp.ts";
 
 describe("describeError", () => {
   test("eroare Supabase/Postgres: doar codul și mesajul", () => {
@@ -245,6 +246,75 @@ describe("imageSlotReply", () => {
   test("orice altă formă → 503 (fail-closed)", () => {
     for (const data of [null, [], [{ result: "ok", slot_id: 7 }], "ok", {}, { result: "zzz" }, { result: "too_soon" }]) {
       assert.deepEqual(imageSlotReply(data), { ok: false, status: 503, error: "server" }, JSON.stringify(data));
+    }
+  });
+});
+
+describe("buildCsp", () => {
+  const base = { nonce: "YWJjMTIz", isDev: false, imageOrigin: "https://abc.supabase.co" };
+  const directive = (csp: string, name: string) =>
+    csp.split("; ").find((part) => part.startsWith(name + " ")) ?? "";
+
+  test("directivele de bază, pe un singur rând", () => {
+    const csp = buildCsp({ ...base, path: "/" });
+    assert.equal(directive(csp, "default-src"), "default-src 'self'");
+    assert.equal(
+      directive(csp, "script-src"),
+      "script-src 'self' 'nonce-YWJjMTIz' 'strict-dynamic' https://telegram.org",
+    );
+    assert.equal(directive(csp, "style-src"), "style-src 'self' 'unsafe-inline'");
+    assert.equal(directive(csp, "img-src"), "img-src 'self' blob: data: https://abc.supabase.co");
+    assert.equal(directive(csp, "connect-src"), "connect-src 'self'");
+    assert.equal(directive(csp, "object-src"), "object-src 'none'");
+    assert.equal(directive(csp, "base-uri"), "base-uri 'self'");
+    assert.equal(directive(csp, "form-action"), "form-action 'self'");
+    assert.ok(!csp.includes("\n") && !csp.includes(";;"));
+  });
+
+  test("doar /tg și /tg/… pot fi încadrate de Telegram Web", () => {
+    for (const path of ["/tg", "/tg/", "/tg/x"]) {
+      assert.equal(
+        directive(buildCsp({ ...base, path }), "frame-ancestors"),
+        "frame-ancestors 'self' https://web.telegram.org",
+        path,
+      );
+    }
+    for (const path of ["/", "/admin", "/admin/login", "/tgx", "/tgx/a", "/x/tg"]) {
+      assert.equal(directive(buildCsp({ ...base, path }), "frame-ancestors"), "frame-ancestors 'none'", path);
+    }
+  });
+
+  test("unsafe-eval și ws: doar în dev", () => {
+    const prod = buildCsp({ ...base, path: "/" });
+    assert.ok(!prod.includes("'unsafe-eval'") && !prod.includes("ws:"));
+    const dev = buildCsp({ ...base, path: "/", isDev: true });
+    assert.ok(directive(dev, "script-src").includes("'unsafe-eval'"));
+    assert.ok(directive(dev, "connect-src").includes("ws:"));
+  });
+
+  test("fără originea imaginilor → img-src fără Supabase", () => {
+    assert.equal(directive(buildCsp({ ...base, path: "/", imageOrigin: null }), "img-src"), "img-src 'self' blob: data:");
+  });
+
+  test("nonce invalid → excepție", () => {
+    for (const nonce of ["", "a;b", "x' 'unsafe-inline", "a b", "a\nb"]) {
+      assert.throws(() => buildCsp({ ...base, path: "/", nonce }), JSON.stringify(nonce));
+    }
+    const real = btoa(crypto.randomUUID());
+    assert.ok(buildCsp({ ...base, path: "/", nonce: real }).includes(`'nonce-${real}'`));
+  });
+});
+
+describe("cspOrigin", () => {
+  test("doar originea unui URL https sau localhost", () => {
+    assert.equal(cspOrigin("https://abc.supabase.co/rest/v1?x=1"), "https://abc.supabase.co");
+    assert.equal(cspOrigin("http://localhost:54321"), "http://localhost:54321");
+    assert.equal(cspOrigin("http://127.0.0.1:54321/"), "http://127.0.0.1:54321");
+  });
+
+  test("orice altceva → null", () => {
+    for (const value of [undefined, "", "nu e url", "javascript:alert(1)", "ftp://abc.supabase.co", "http://abc.supabase.co"]) {
+      assert.equal(cspOrigin(value), null, String(value));
     }
   });
 });

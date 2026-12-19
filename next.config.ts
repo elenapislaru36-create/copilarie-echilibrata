@@ -21,13 +21,10 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        // Panoul admin nu poate fi pus într-un iframe pe alt site (clickjacking).
-        // NU pentru /tg: Telegram Web deschide Mini App-ul într-un iframe.
+        // Panoul admin nu poate fi pus într-un iframe pe alt site (clickjacking), nici în browserele vechi.
+        // Content-Security-Policy (inclusiv frame-ancestors) vine din proxy.ts, cu nonce, pe toate paginile.
         source: "/admin/:path*",
-        headers: [
-          { key: "X-Frame-Options", value: "DENY" },
-          { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
-        ],
+        headers: [{ key: "X-Frame-Options", value: "DENY" }],
       },
     ];
   },
