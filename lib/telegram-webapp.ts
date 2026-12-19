@@ -14,8 +14,11 @@ export interface TelegramUser {
   username: string | null;
 }
 
-/** Cât timp acceptăm aceleași date de la Telegram (o zi), ca un initData vechi, copiat, să nu mai fie bun. */
-const MAX_AGE_SECONDS = 24 * 60 * 60;
+/** Cât timp acceptăm aceleași date de la Telegram (o oră), ca un initData vechi, copiat, să nu mai fie bun.
+ *  Telegram dă un initData nou la fiecare deschidere a Mini App-ului. */
+const MAX_AGE_SECONDS = 60 * 60;
+/** Toleranța pentru ceasuri nesincronizate: un auth_date mai „din viitor” de atât e respins. */
+const MAX_FUTURE_SECONDS = 60;
 
 export function verifyInitData(initData: unknown, botToken: string, now = Date.now()): TelegramUser | null {
   if (typeof initData !== "string" || initData.length === 0 || initData.length > 4096) return null;
@@ -37,7 +40,9 @@ export function verifyInitData(initData: unknown, botToken: string, now = Date.n
   if (received.length !== expected.length || !timingSafeEqual(received, expected)) return null;
 
   const authDate = Number(params.get("auth_date"));
-  if (!Number.isFinite(authDate) || now / 1000 - authDate > MAX_AGE_SECONDS) return null;
+  const nowSeconds = now / 1000;
+  if (!Number.isFinite(authDate)) return null;
+  if (nowSeconds - authDate > MAX_AGE_SECONDS || authDate - nowSeconds > MAX_FUTURE_SECONDS) return null;
 
   try {
     const user: unknown = JSON.parse(params.get("user") ?? "");

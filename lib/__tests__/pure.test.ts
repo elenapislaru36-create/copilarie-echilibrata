@@ -12,6 +12,8 @@ import { hasRecognitionConsent } from "../recognition-consent.ts";
 import { clientIp, isJsonContentType } from "../request-limit.ts";
 import { imageSlotReply, requestSlotReply } from "../miniapp-limit.ts";
 import { buildCsp, cspOrigin } from "../csp.ts";
+import { createHmac } from "node:crypto";
+import { verifyInitData } from "../telegram-webapp.ts";
 
 describe("describeError", () => {
   test("eroare Supabase/Postgres: doar codul și mesajul", () => {
@@ -316,5 +318,54 @@ describe("cspOrigin", () => {
     for (const value of [undefined, "", "nu e url", "javascript:alert(1)", "ftp://abc.supabase.co", "http://abc.supabase.co"]) {
       assert.equal(cspOrigin(value), null, String(value));
     }
+  });
+});
+
+describe("verifyInitData", () => {
+  const TOKEN = "123456:TEST-token-only-for-tests";
+  const NOW = 1_800_000_000_000; // ms
+  const nowSec = NOW / 1000;
+  const user = JSON.stringify({ id: 42, first_name: "Ana", last_name: "Pentest", username: "ana" });
+
+  // Semnează câmpurile după algoritmul Telegram, cu un token de test.
+  function signed(fields: Record<string, string>, token = TOKEN): string {
+    const check = Object.entries(fields).map(([k, v]) => `${k}=${v}`).sort().join("\n");
+    const secret = createHmac("sha256", "WebAppData").update(token).digest();
+    const hash = createHmac("sha256", secret).update(check).digest("hex");
+    return new URLSearchParams({ ...fields, hash }).toString();
+  }
+  const at = (authDate: number | string) => signed({ auth_date: String(authDate), user });
+
+  test("acceptă initData proaspăt și întoarce utilizatorul", () => {
+    assert.deepEqual(verifyInitData(at(nowSec), TOKEN, NOW), {
+      id: 42,
+      firstName: "Ana",
+      lastName: "Pentest",
+      username: "ana",
+    });
+  });
+
+  test("vechimea: cel mult o oră", () => {
+    assert.ok(verifyInitData(at(nowSec - 59 * 60), TOKEN, NOW));
+    assert.ok(verifyInitData(at(nowSec - 3600), TOKEN, NOW));
+    assert.equal(verifyInitData(at(nowSec - 3601), TOKEN, NOW), null);
+    assert.equal(verifyInitData(at(nowSec - 61 * 60), TOKEN, NOW), null);
+  });
+
+  test("data din viitor: cel mult 60 s", () => {
+    assert.ok(verifyInitData(at(nowSec + 30), TOKEN, NOW));
+    assert.ok(verifyInitData(at(nowSec + 60), TOKEN, NOW));
+    assert.equal(verifyInitData(at(nowSec + 61), TOKEN, NOW), null);
+    assert.equal(verifyInitData(at(nowSec + 120), TOKEN, NOW), null);
+  });
+
+  test("semnătură greșită sau date invalide → null", () => {
+    assert.equal(verifyInitData(signed({ auth_date: String(nowSec), user }, "999:other"), TOKEN, NOW), null);
+    assert.equal(verifyInitData(signed({ user }), TOKEN, NOW), null);
+    assert.equal(verifyInitData(at("abc"), TOKEN, NOW), null);
+    assert.equal(verifyInitData(signed({ auth_date: String(nowSec) }), TOKEN, NOW), null);
+    assert.equal(verifyInitData("", TOKEN, NOW), null);
+    assert.equal(verifyInitData("a".repeat(4097), TOKEN, NOW), null);
+    assert.equal(verifyInitData(undefined, TOKEN, NOW), null);
   });
 });

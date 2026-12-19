@@ -5,7 +5,7 @@ export const miniApp: MiniAppCopy = {
   loading: "Se deschide…",
   outside: {
     title: "Deschideți din Telegram",
-    text: "Această pagină funcționează doar în botul nostru din Telegram. Acolo vă recunoaștem după contul de Telegram și vă arătăm cererile dumneavoastră.",
+    text: "Această pagină funcționează doar în botul nostru din Telegram. Acolo vă recunoaștem după contul de Telegram și vă arătăm cererile dumneavoastră. Dacă ați deschis-o de mult, închideți-o și deschideți-o din nou din bot.",
     openBot: "Deschide botul @copilarie_cereri_bot",
   },
   serverError: "Nu am putut încărca datele. Închideți și deschideți din nou aplicația.",
