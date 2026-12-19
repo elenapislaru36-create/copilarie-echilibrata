@@ -469,6 +469,8 @@ export interface MiniAppCopy {
     lead: string;
     promptLabel: string;
     promptPlaceholder: string;
+    /** Nota de sub câmp: descrierea pleacă la un serviciu extern. */
+    promptHint: string;
     styleLegend: string;
     styles: Record<MiniAppImageStyle, string>;
     submit: string;
@@ -476,6 +478,7 @@ export interface MiniAppCopy {
     left: string; // „Mai puteți genera {n} din {max} azi.”
     errors: {
       prompt: string;
+      blocked: string;
       dailyLimit: string;
       busy: string;
       attempts: string;

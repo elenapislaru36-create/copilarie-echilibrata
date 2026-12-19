@@ -72,6 +72,7 @@ export const miniApp: MiniAppCopy = {
     lead: "Descrieți o scenă din povestea de seară sau o pagină de colorat — o desenăm pentru copilul dumneavoastră.",
     promptLabel: "Ce să desenăm?",
     promptPlaceholder: "De exemplu: un arici care citește o carte sub un măr",
+    promptHint: "Descrierea se trimite unui serviciu extern de desen. Vă rugăm să nu scrieți numele copilului.",
     styleLegend: "Stilul",
     styles: {
       watercolor: "Acuarelă",
@@ -83,6 +84,7 @@ export const miniApp: MiniAppCopy = {
     left: "Mai puteți genera {n} din {max} azi.",
     errors: {
       prompt: "Scrieți ce să desenăm (3–200 de caractere).",
+      blocked: "Această descriere nu se potrivește pentru ilustrațiile pentru copii. Încercați altă idee.",
       dailyLimit:
         "Ați folosit toate cele 3 ilustrații pentru azi. Reveniți mâine — limita se reînnoiește după 24 de ore.",
       busy: "O ilustrație se desenează deja. Așteptați să fie gata.",

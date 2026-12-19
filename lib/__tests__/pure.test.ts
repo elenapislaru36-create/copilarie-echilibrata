@@ -14,6 +14,7 @@ import { imageSlotReply, requestSlotReply } from "../miniapp-limit.ts";
 import { buildCsp, cspOrigin } from "../csp.ts";
 import { createHmac } from "node:crypto";
 import { verifyInitData } from "../telegram-webapp.ts";
+import { isPromptAllowed } from "../prompt-filter.ts";
 
 describe("describeError", () => {
   test("eroare Supabase/Postgres: doar codul și mesajul", () => {
@@ -367,5 +368,66 @@ describe("verifyInitData", () => {
     assert.equal(verifyInitData("", TOKEN, NOW), null);
     assert.equal(verifyInitData("a".repeat(4097), TOKEN, NOW), null);
     assert.equal(verifyInitData(undefined, TOKEN, NOW), null);
+  });
+});
+
+describe("isPromptAllowed", () => {
+  test("descrierile obișnuite trec", () => {
+    for (const text of [
+      "un arici care citește o carte sub un măr",
+      "дракон в замке",
+      "a castle with a friendly dragon",
+      "Sânziana dansează în pădure",
+      "o pisică pe o sanie, iarna",
+      "classic teddy bear picnic",
+      "un sextant vechi pe corabie",
+      "Crimeea pe hartă",
+      "bomboane și o pușculiță",
+      "un kilogram de mere",
+      "кровать и подушка",
+      "ножницы и бумага",
+      "убирать игрушки",
+      "пытливый котёнок",
+      "a heroine princess",
+      "un pirat bun pe o corabie cu tun de confetti",
+      "o fetiță la sport, la înot",
+      "",
+    ]) {
+      assert.equal(isPromptAllowed(text), true, text);
+    }
+  });
+
+  test("conținutul nepotrivit e respins (RO / RU / EN)", () => {
+    for (const text of [
+      "un monstru plin de sânge",
+      "copil cu un pistol",
+      "o femeie nudă",
+      "un băiat care fumează droguri",
+      "кровь на снегу",
+      "мальчик с пистолетом",
+      "голая девушка",
+      "a zombie covered in blood",
+      "kid with a gun",
+      "naked people",
+      "a scene of murder",
+      "o crimă în pădure",
+      "ce înseamnă sex",
+      "пытки в подвале",
+      "убийца с ножом",
+    ]) {
+      assert.equal(isPromptAllowed(text), false, text);
+    }
+  });
+
+  test("ocolirile simple sunt prinse", () => {
+    for (const text of ["SÂNGE peste tot", "sange", "s.a.n.g.e", "b l o o d", "bloooood", "кровь", "КРОВЬ", "ёжик с ножом", "g-u-n"]) {
+      assert.equal(isPromptAllowed(text), false, text);
+    }
+  });
+
+  test("două cuvinte nevinovate lipite nu formează un cuvânt interzis", () => {
+    // „a gun” ar fi „agun” dacă s-ar lipi tot; separatorii se scot doar între litere izolate.
+    assert.equal(isPromptAllowed("o casă la mare"), true);
+    assert.equal(isPromptAllowed("bun venit"), true);
   });
 });

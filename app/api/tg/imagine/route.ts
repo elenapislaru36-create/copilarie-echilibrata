@@ -10,6 +10,7 @@ import {
   type MiniAppImageResponse,
 } from "@/lib/miniapp";
 import { imageSlotReply } from "@/lib/miniapp-limit";
+import { isPromptAllowed } from "@/lib/prompt-filter";
 import {
   IMAGES_BUCKET,
   claimMiniAppSlot,
@@ -61,6 +62,8 @@ export async function POST(request: Request) {
   ) {
     return reply({ ok: false, error: "validation" }, 422);
   }
+  // Cuvinte nepotrivite pentru ilustrații de copii: refuzăm înainte de limită și de model (L6).
+  if (!isPromptAllowed(description)) return reply({ ok: false, error: "blocked" }, 422);
 
   const supabase = createSupabaseSecretClient();
   if (!supabase) return reply({ ok: false, error: "server" }, 503);

@@ -75,6 +75,7 @@ export type MiniAppImageResponse =
       error:
         | "unauthorized"
         | "validation"
+        | "blocked"
         | "daily_limit"
         | "busy"
         | "attempts"
