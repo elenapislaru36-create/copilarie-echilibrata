@@ -1,9 +1,10 @@
 -- Limita formularului de cereri de pe site (/api/cereri).
--- Rulați o singură dată în Supabase: SQL Editor → New query → lipiți tot → Run.
+-- Rulați în Supabase: SQL Editor → New query → lipiți tot → Run. Se poate rula din nou (actualizează funcția).
 -- Ordinea: ÎNTÂI acest script, APOI publicarea codului (fără el, formularul răspunde 503).
 --
 -- Reguli: un vizitator, cel mult 3 cereri în 10 minute și 10 în 24 de ore;
--- tot site-ul, cel mult 50 în 24 de ore. Vizitatorul e o amprentă HMAC a IP-ului
+-- tot site-ul, cel mult 300 în 24 de ore; la prima atingere (cel mult o dată la 24 h)
+-- serverul trimite proprietarei o alertă în Telegram. Vizitatorul e o amprentă HMAC a IP-ului
 -- (64 de caractere hex), calculată pe server: IP-ul în clar nu ajunge în bază.
 
 -- 1. Evidența: un rând pentru fiecare cerere acceptată, păstrat cel mult o zi
@@ -23,8 +24,19 @@ alter table public.request_rate_events enable row level security;
 revoke all on public.request_rate_events from public, anon, authenticated;
 grant all on public.request_rate_events to service_role;
 
--- 2. Rezervarea unui loc: numără și inserează atomic (un singur lacăt pentru toți).
---    Întoarce 'ok' (rândul a fost scris), 'visitor' sau 'global' (limita atinsă).
+-- 2. Alertele trimise proprietarei când se atinge plafonul zilnic (cel mult una la 24 h).
+create table if not exists public.request_limit_alerts (
+  id bigint generated always as identity primary key,
+  sent_at timestamptz not null default now()
+);
+
+alter table public.request_limit_alerts enable row level security;
+revoke all on public.request_limit_alerts from public, anon, authenticated;
+grant all on public.request_limit_alerts to service_role;
+
+-- 3. Rezervarea unui loc: numără și inserează atomic (un singur lacăt pentru toți).
+--    Întoarce 'ok' (rândul a fost scris), 'visitor' (limita vizitatorului), 'global' (plafonul zilnic)
+--    sau 'global_alert' (plafonul zilnic, prima dată în ultimele 24 h: serverul trimite o alertă în Telegram).
 create or replace function public.claim_request_slot(p_ip_hash text)
 returns text
 language plpgsql
@@ -43,6 +55,7 @@ begin
   perform pg_advisory_xact_lock(hashtext('cereri-limita'));
 
   delete from public.request_rate_events where created_at < now() - interval '1 day';
+  delete from public.request_limit_alerts where sent_at < now() - interval '7 days';
 
   select
     count(*) filter (where created_at > now() - interval '10 minutes'),
@@ -56,13 +69,31 @@ begin
   end if;
 
   select count(*) into v_total from public.request_rate_events;
-  if v_total >= 50 then
+  if v_total >= 300 then
+    if not exists (select 1 from public.request_limit_alerts where sent_at > now() - interval '1 day') then
+      insert into public.request_limit_alerts default values;
+      return 'global_alert';
+    end if;
     return 'global';
   end if;
 
   insert into public.request_rate_events (ip_hash) values (p_ip_hash);
   return 'ok';
 end $$;
+
+-- 4. Dacă alerta nu a putut fi trimisă în Telegram, serverul o „eliberează”, ca următoarea cerere refuzată să reîncerce.
+create or replace function public.release_request_alert()
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  delete from public.request_limit_alerts where sent_at > now() - interval '1 minute';
+end $$;
+
+revoke execute on function public.release_request_alert() from public, anon, authenticated;
+grant execute on function public.release_request_alert() to service_role;
 
 revoke execute on function public.claim_request_slot(text) from public, anon, authenticated;
 grant execute on function public.claim_request_slot(text) to service_role;

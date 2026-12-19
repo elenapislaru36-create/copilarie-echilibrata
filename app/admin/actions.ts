@@ -1,12 +1,38 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getAdminSession } from "@/lib/admin-auth";
+import { describeError } from "@/lib/log";
+import { loginAttemptHashes, loginSlotReply } from "@/lib/login-limit";
+import { clientIp } from "@/lib/request-limit";
 import { isRequestStatus } from "@/lib/requests";
+import { createSupabaseSecretClient } from "@/lib/supabase/secret";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-export type LoginState = { error: "invalid" | "notAdmin" | "notConfigured" | null };
+export type LoginState = { error: "invalid" | "notAdmin" | "notConfigured" | "tooMany" | null };
+
+/**
+ * Limita încercărilor de logare (N2): rezervă atomic o încercare în Postgres, ÎNAINTE de verificarea parolei.
+ * Fail-closed: orice eroare înseamnă „nu acum”, nu „treci”.
+ */
+async function claimLoginAttempt(email: string): Promise<"ok" | "limited" | "error"> {
+  const secretKey = process.env.SUPABASE_SECRET_KEY;
+  const admin = createSupabaseSecretClient();
+  if (!secretKey || !admin) return "error";
+  const hashes = loginAttemptHashes(secretKey, clientIp(await headers()), email);
+  const { data, error } = await admin.rpc("claim_login_attempt", {
+    p_ip_hash: hashes.ip,
+    p_pair_hash: hashes.pair,
+    p_email_hash: hashes.email,
+  });
+  if (error) {
+    console.error("[admin] Eroare la limita logării:", describeError(error));
+    return "error";
+  }
+  return loginSlotReply(data);
+}
 
 export async function signIn(_prev: LoginState, formData: FormData): Promise<LoginState> {
   const supabase = await createSupabaseServerClient();
@@ -15,6 +41,10 @@ export async function signIn(_prev: LoginState, formData: FormData): Promise<Log
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
   if (!email || !password) return { error: "invalid" };
+
+  const attempt = await claimLoginAttempt(email);
+  if (attempt === "limited") return { error: "tooMany" };
+  if (attempt !== "ok") return { error: "notConfigured" };
 
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) return { error: "invalid" };

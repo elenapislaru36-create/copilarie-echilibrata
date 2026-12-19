@@ -8,7 +8,16 @@ const initialState: LoginState = { error: null };
 
 export function LoginForm({ copy }: { copy: AdminCopy["login"] }) {
   const [state, formAction, pending] = useActionState(signIn, initialState);
-  const message = state.error === "notAdmin" ? copy.notAdmin : state.error ? copy.invalid : null;
+  const message =
+    state.error === "notAdmin"
+      ? copy.notAdmin
+      : state.error === "tooMany"
+        ? copy.tooMany
+        : state.error === "notConfigured"
+          ? copy.unavailable
+          : state.error
+            ? copy.invalid
+            : null;
 
   return (
     <form action={formAction} className="admin-card request__form">

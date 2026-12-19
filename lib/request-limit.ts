@@ -51,3 +51,17 @@ export function isJsonContentType(value: string | null): boolean {
   if (!value) return false;
   return value.split(";")[0].trim().toLowerCase() === "application/json";
 }
+
+/**
+ * Răspunsul funcției claim_request_slot pentru formularul public.
+ * null = locul e rezervat; altfel răspunsul de trimis. alert = prima atingere a plafonului zilnic.
+ */
+export function formSlotReply(
+  slot: unknown,
+): null | { status: 429 | 503; error: "rate_limited" | "rate_limited_global" | "server"; alert: boolean } {
+  if (slot === "ok") return null;
+  if (slot === "visitor") return { status: 429, error: "rate_limited", alert: false };
+  if (slot === "global") return { status: 429, error: "rate_limited_global", alert: false };
+  if (slot === "global_alert") return { status: 429, error: "rate_limited_global", alert: true };
+  return { status: 503, error: "server", alert: false };
+}

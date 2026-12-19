@@ -148,7 +148,8 @@ export const ui: UiCopy = {
     },
     submit: "Trimiteți cererea",
     submitting: "Se trimite…",
-    privacy: "Datele sunt folosite doar ca să vă contactăm în legătură cu această cerere și nu sunt transmise altcuiva.",
+    privacy:
+      "Datele sunt folosite doar ca să vă contactăm în legătură cu această cerere. Le vede doar echipa noastră: în panoul de administrare și în notificarea noastră din Telegram.",
     honeypotLabel: "Nu completați acest câmp",
     success: {
       title: "Mulțumim, cererea a fost trimisă!",

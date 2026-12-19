@@ -265,6 +265,8 @@ export interface AdminCopy {
     submitting: string;
     invalid: string;
     notAdmin: string;
+    tooMany: string;
+    unavailable: string;
   };
   password: {
     link: string;
