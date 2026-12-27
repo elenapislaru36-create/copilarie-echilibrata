@@ -2271,6 +2271,7 @@ a.chip {
   background: var(--blue-soft);
   color: var(--blue-dark);
 }
+.source-badge[data-source="mcp"],
 .source-badge[data-source="document"] {
   border-color: var(--plum-soft);
   background: var(--plum-soft);

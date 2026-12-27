@@ -35,7 +35,7 @@ export default async function CrmClientPage({ params }: { params: Promise<{ id: 
           .maybeSingle<ClientRow>(),
         session.supabase
           .from("client_stage_events")
-          .select("id, from_stage, to_stage, changed_at")
+          .select("id, from_stage, to_stage, changed_at, via")
           .eq("client_id", id)
           .order("changed_at", { ascending: true })
           .order("id", { ascending: true })
@@ -178,6 +178,11 @@ export default async function CrmClientPage({ params }: { params: Promise<{ id: 
                         format(crm.card.historyCreated, { stage: crm.stageLabels[event.to_stage] })
                       )}
                     </span>
+                    {event.via === "mcp" && (
+                      <span className="source-badge" data-source="mcp" title={crm.card.historyMcpHint}>
+                        {crm.card.historyMcp}
+                      </span>
+                    )}
                   </li>
                 ))}
               </ol>

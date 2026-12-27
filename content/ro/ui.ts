@@ -149,7 +149,7 @@ export const ui: UiCopy = {
     submit: "Trimiteți cererea",
     submitting: "Se trimite…",
     privacy:
-      "Datele sunt folosite doar ca să vă contactăm în legătură cu această cerere. Le vede doar echipa noastră: în panoul de administrare și în notificarea noastră din Telegram.",
+      "Datele sunt folosite doar ca să vă contactăm în legătură cu această cerere. Le vede doar echipa noastră: în panoul de administrare și în notificarea noastră din Telegram. Pentru evidență folosim asistentul AI Claude (Anthropic): el primește din evidența noastră doar numele scurt („Ana P.”), ultimele 3 cifre ale telefonului, data, sursa și etapa cererii.",
     honeypotLabel: "Nu completați acest câmp",
     success: {
       title: "Mulțumim, cererea a fost trimisă!",

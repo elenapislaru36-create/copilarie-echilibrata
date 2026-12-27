@@ -79,6 +79,8 @@ export function AddClientForm({ copy }: { copy: CrmCopy["form"] }) {
         </span>
       </div>
 
+      <p className="field__hint">{copy.aiNote}</p>
+
       <button type="submit" className="btn btn--primary" disabled={pending}>
         {pending ? copy.submitting : copy.submit}
       </button>
