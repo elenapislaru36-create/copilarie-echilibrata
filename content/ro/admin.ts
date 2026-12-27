@@ -135,7 +135,7 @@ export const admin: AdminCopy = {
       phoneHint: "De exemplu: +373 69 123 456",
       notes: "Notițe (opțional)",
       notesHint: "Ce vrea clientul, când a sunat etc.",
-      aiNote: "Spuneți-i clientului că pentru evidență folosiți asistentul AI Claude: el vede doar numele scurt, ultimele 3 cifre ale telefonului, data, sursa și etapa.",
+      aiNote: "Spuneți-i clientului că pentru evidență folosiți asistentul AI Claude: el vede doar primul cuvânt din nume și o inițială, ultimele 3 cifre ale telefonului, data, sursa și etapa.",
       submit: "Adaugă clientul",
       submitting: "Se salvează…",
       errorSummary: "Verificați câmpurile marcate.",
