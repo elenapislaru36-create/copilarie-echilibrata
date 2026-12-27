@@ -130,7 +130,7 @@ export const admin: AdminCopy = {
     form: {
       title: "Client nou",
       lead: "Pentru clienții veniți prin telefon sau la o întâlnire. Intră în etapa „Nou”, cu sursa „Manual”.",
-      name: "Nume",
+      name: "Nume (întâi prenumele)",
       phone: "Telefon",
       phoneHint: "De exemplu: +373 69 123 456",
       notes: "Notițe (opțional)",
