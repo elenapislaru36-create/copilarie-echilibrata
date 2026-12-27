@@ -35,6 +35,12 @@ export function classifyLink({ status }) {
   return "neverificabil";
 }
 
+/** O resursă a site-ului nostru: orice cod în afară de 200 e o problemă, dar lipsa răspunsului nu dovedește nimic. */
+export function classifyResource({ status }) {
+  if (status === undefined) return "neverificabil";
+  return status === 200 ? "ok" : "stricat";
+}
+
 /**
  * Supabase scoate din DNS adresa unui proiect pus pe pauză (ENOTFOUND). Aceeași eroare apare și fără
  * internet, de aceea contează dacă site-ul răspunde. 401 = serviciul e pornit și cere cheie.
@@ -132,7 +138,7 @@ async function main() {
     Promise.all(
       links.internal.map(async (path) => {
         const { status, errorCode } = await get(SITE + path);
-        return { cale: path, status, errorCode };
+        return { cale: path, result: classifyResource({ status }), status, errorCode };
       }),
     ),
     Promise.all(links.external.map(checkExternal)),
@@ -153,7 +159,12 @@ async function main() {
         bazaDeDate: { stare: database, status: db?.status, errorCode: db?.errorCode },
         // Fără pagina principală nu avem ce linkuri verifica: null, nu „0 stricate”.
         resurse: homeOk
-          ? { verificate: resources.length, stricate: resources.filter((resource) => resource.status !== 200) }
+          ? {
+              total: resources.length,
+              functioneaza: resources.filter((resource) => resource.result === "ok").length,
+              stricate: resources.filter((resource) => resource.result === "stricat"),
+              neverificabile: resources.filter((resource) => resource.result === "neverificabil"),
+            }
           : null,
         ancoreFaraTinta: homeOk ? missingAnchors(html) : null,
         linkuriExterne: homeOk

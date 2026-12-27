@@ -30,7 +30,7 @@ Dacă programul nu pornește sau dă eroare, scrii ce eroare a apărut și te op
   - `probabil-pauza`: Supabase a pus probabil proiectul pe pauză. Cererile noi nu se salvează. 👉 De făcut: în Supabase, la proiectul „copilarie-echilibrata”, butonul „Resume project”, apoi „Resume”; durează câteva minute.
   - `fara-internet`: site-ul și baza nu pot fi atinse de pe acest calculator. 👉 De verificat întâi internetul.
   - `necunoscut` sau `adresa-negasita`: nu se poate spune dacă merge. Nu scrie că merge.
-- `resurse.stricate` și `ancoreFaraTinta`: lucruri stricate pe pagina principală.
+- `resurse.stricate` și `ancoreFaraTinta`: lucruri stricate pe pagina principală. `resurse.neverificabile`: nu au răspuns la timp, deci nu se știe dacă merg.
 - `linkuriExterne.stricate`: linkuri de înlocuit. `linkuriExterne.neverificabile`: nu se știe dacă merg, fiindcă site-urile lor nu au răspuns la verificarea automată; nu le numi nici bune, nici stricate. Ca număr de linkuri bune folosește `functioneaza`, nu `total`.
 - O secțiune cu `null` nu a fost verificată. Spune asta.
 
