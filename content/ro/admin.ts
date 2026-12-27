@@ -150,6 +150,7 @@ export const admin: AdminCopy = {
       },
       errors: {
         refused: "Nu s-a putut trimite: poate că clientul nu a pornit botul sau l-a blocat. Descărcați PDF-ul și trimiteți-l dumneavoastră.",
+        failed: "Telegram nu a primit factura acum. Încercați din nou peste câteva minute.",
         unknown: "Nu știm dacă factura a ajuns. Verificați chatul cu clientul înainte să trimiteți din nou.",
         busy: "Factura se trimite chiar acum. Așteptați un minut.",
         confirm: "Factura a mai fost trimisă. Apăsați „Trimite din nou” dacă doriți s-o repetați.",

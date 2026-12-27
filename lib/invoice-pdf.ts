@@ -5,7 +5,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import PDFDocument from "pdfkit";
-import { formatDay, formatLei, invoiceNumber, type InvoiceRow } from "./invoices.ts";
+import { formatDay, formatLei, invoiceNumber, printableName, type InvoiceRow } from "./invoices.ts";
 
 export type InvoicePdfData = Pick<
   InvoiceRow,
@@ -103,7 +103,7 @@ async function draw(invoice: InvoicePdfData, scale: number): Promise<{ pdf: Buff
   const second = RIGHT - half;
   text("EMITENT", LEFT, y, { size: 8, color: SOFT, bold: true, width: half });
   text("CLIENT", second, y, { size: 8, color: SOFT, bold: true, width: half });
-  const clientEnd = text(invoice.client_name, second, y + 14, { size: 11 * scale, bold: true, width: half });
+  const clientEnd = text(printableName(invoice.client_name), second, y + 14, { size: 11 * scale, bold: true, width: half });
   let left = text(invoice.issuer.name, LEFT, y + 14, { size: 11 * scale, bold: true, width: half });
   for (const row of [
     `IDNO: ${invoice.issuer.idno}`,

@@ -71,7 +71,7 @@ export default async function CrmClientPage({ params }: { params: Promise<{ id: 
     ? await Promise.all([
         session.supabase
           .from("invoices")
-          .select("id, number, total_bani, issued_on, due_on, status, sending_at, sent_at")
+          .select("id, number, total_bani, issued_on, due_on, status, sending_at, sent_at, uncertain_at")
           .eq("client_id", client.id)
           .order("number", { ascending: false })
           .returns<InvoiceListItem[]>(),

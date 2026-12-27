@@ -51,6 +51,8 @@ export interface InvoiceRow {
   status: "unpaid" | "paid";
   sending_at: string | null;
   sent_at: string | null;
+  /** O încercare mai veche al cărei rezultat nu se știe */
+  uncertain_at: string | null;
 }
 
 /** „1 500,50” → 150050. Se citește ca text, nu ca număr cu virgulă, ca „0,29” să nu devină 28. */
@@ -78,6 +80,19 @@ export function formatDay(day: string): string {
   return day.split("-").reverse().join(".");
 }
 
+/**
+ * Numele clientului pe PDF. În Telegram numele e text liber: emoji și scrierile pe care fontul
+ * nu le are ar apărea ca pătrățele goale, deci se scot.
+ */
+export function printableName(name: string): string {
+  const text = name
+    .normalize("NFC")
+    .replace(/[^\p{Script=Latin}\p{Script=Cyrillic}\p{Script=Greek}\u0300-\u036f\x20-\x7e\u2010-\u2019\u201c-\u201e]/gu, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  return text || "Client";
+}
+
 /** Pozițiile cerute de formular: doar serviciul și cantitatea. Numele și prețul le pune baza de date. */
 export function parseInvoiceItems(value: unknown): { service_id: string; qty: number }[] | null {
   if (!Array.isArray(value) || value.length < 1 || value.length > INVOICE_ITEMS_MAX) return null;
@@ -98,10 +113,13 @@ export function parseInvoiceItems(value: unknown): { service_id: string; qty: nu
 
 /**
  * Ce s-a întâmplat cu trimiterea. `null` = niciun răspuns (timp expirat, conexiune căzută).
- * „refused” doar când Telegram spune clar nu; orice altceva e „unknown”: fișierul poate a ajuns.
+ * „refused” = Telegram nu poate scrie acestui client; „failed” = altă eroare clară (token, prea multe mesaje).
+ * În ambele cazuri fișierul nu a ajuns. Orice altceva e „unknown”: poate a ajuns.
  */
-export function sendOutcome(response: { status: number; ok: boolean } | null): "sent" | "refused" | "unknown" {
+export type SendOutcome = "sent" | "refused" | "failed" | "unknown";
+export function sendOutcome(response: { status: number; ok: boolean } | null): SendOutcome {
   if (!response) return "unknown";
   if (response.status === 200 && response.ok) return "sent";
-  return response.status >= 400 && response.status < 500 ? "refused" : "unknown";
+  if (response.status === 400 || response.status === 403) return "refused";
+  return response.status > 400 && response.status < 500 ? "failed" : "unknown";
 }

@@ -375,7 +375,7 @@ export interface InvoicesCopy {
     sentAt: string;
     uncertain: string;
     confirm: Record<"paid" | "again", { question: string; yes: string }> & { no: string };
-    errors: Record<"refused" | "unknown" | "busy" | "confirm" | "no_telegram" | "error" | "paid", string>;
+    errors: Record<"refused" | "failed" | "unknown" | "busy" | "confirm" | "no_telegram" | "error" | "paid", string>;
   };
   /** Textul de lângă PDF în Telegram: șabloane cu {number}, {issuer}, {total}, {due} */
   telegram: { caption: string; captionDemo: string };

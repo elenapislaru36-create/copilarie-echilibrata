@@ -18,6 +18,7 @@ import {
   invoiceNumber,
   parseInvoiceItems,
   parsePriceToBani,
+  type SendOutcome,
 } from "@/lib/invoices";
 import { describeError } from "@/lib/log";
 import { sendTelegramDocument } from "@/lib/telegram";
@@ -158,7 +159,7 @@ export async function markInvoicePaid(id: string): Promise<{ result: "ok" | "err
 
 /* ───────────── Trimiterea în Telegram ───────────── */
 
-export type SendInvoiceResult = "sent" | "refused" | "unknown" | "busy" | "confirm" | "no_telegram" | "error";
+export type SendInvoiceResult = SendOutcome | "busy" | "confirm" | "no_telegram" | "error";
 
 export async function sendInvoice(id: string, again: boolean): Promise<{ result: SendInvoiceResult }> {
   const session = await requireAdmin();

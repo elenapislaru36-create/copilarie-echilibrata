@@ -5,7 +5,7 @@
  */
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { formatDay, formatLei, invoiceNumber, parseInvoiceItems, parsePriceToBani, sendOutcome } from "../invoices.ts";
+import { formatDay, formatLei, invoiceNumber, parseInvoiceItems, parsePriceToBani, printableName, sendOutcome } from "../invoices.ts";
 
 const A = "11111111-1111-4111-8111-111111111111";
 const B = "22222222-2222-4222-8222-222222222222";
@@ -73,10 +73,24 @@ describe("formatDay", () => {
   });
 });
 
+describe("printableName", () => {
+  test("numele obișnuite rămân neschimbate", () => {
+    for (const name of ["Ștefăniță Țurcanu", "Анна Попеску", "Ana-Maria O'Neil (mama)"]) assert.equal(printableName(name), name);
+  });
+  test("emoji și scrierile pe care fontul nu le are nu lasă pătrățele goale", () => {
+    assert.equal(printableName("Ana 🌸 Popescu ❤️"), "Ana Popescu");
+    assert.equal(printableName("王 Ana"), "Ana");
+    assert.equal(printableName("🌸🌸"), "Client");
+  });
+});
+
 describe("sendOutcome", () => {
   test("Telegram a primit", () => assert.equal(sendOutcome({ status: 200, ok: true }), "sent"));
   test("refuz clar: nu a ajuns", () => {
-    for (const status of [400, 403, 413, 429]) assert.equal(sendOutcome({ status, ok: false }), "refused");
+    for (const status of [400, 403]) assert.equal(sendOutcome({ status, ok: false }), "refused");
+  });
+  test("nu a ajuns, dar nu din cauza clientului: token greșit, prea multe mesaje", () => {
+    for (const status of [401, 404, 413, 429]) assert.equal(sendOutcome({ status, ok: false }), "failed");
   });
   test("rezultat nesigur: timp expirat, eroare de server, răspuns neînțeles", () => {
     assert.equal(sendOutcome(null), "unknown");

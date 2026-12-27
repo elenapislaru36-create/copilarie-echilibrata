@@ -9,7 +9,7 @@ import { formatDay, formatLei, invoiceNumber, type InvoiceRow } from "@/lib/invo
 
 export type InvoiceListItem = Pick<
   InvoiceRow,
-  "id" | "number" | "total_bani" | "issued_on" | "due_on" | "status" | "sending_at" | "sent_at"
+  "id" | "number" | "total_bani" | "issued_on" | "due_on" | "status" | "sending_at" | "sent_at" | "uncertain_at"
 >;
 
 export function InvoiceList({
@@ -46,7 +46,8 @@ function InvoiceItem({
   const [pending, startTransition] = useTransition();
   const [asking, setAsking] = useState<"paid" | "again" | null>(null);
   const [error, setError] = useState<Exclude<SendInvoiceResult, "sent"> | "paid" | null>(null);
-  const touched = Boolean(invoice.sending_at || invoice.sent_at);
+  const uncertain = invoice.sending_at ?? invoice.uncertain_at;
+  const touched = Boolean(invoice.sending_at || invoice.sent_at || invoice.uncertain_at);
 
   const run = (action: () => Promise<typeof error>) => {
     setAsking(null);
@@ -79,8 +80,8 @@ function InvoiceItem({
         {format(copy.dates, { issued: formatDay(invoice.issued_on), due: formatDay(invoice.due_on) })}
       </p>
       {invoice.sent_at && <p className="field__hint">{format(copy.sentAt, { date: formatDateTime(invoice.sent_at) })}</p>}
-      {invoice.sending_at && !pending && (
-        <p className="field__hint">{format(copy.uncertain, { date: formatDateTime(invoice.sending_at) })}</p>
+      {uncertain && !pending && (
+        <p className="field__hint">{format(copy.uncertain, { date: formatDateTime(uncertain) })}</p>
       )}
 
       {asking ? (

@@ -5,7 +5,7 @@ import { describeError } from "./log";
 
 /** Coloanele din InvoiceRow. request și request_key rămân în bază. */
 export const INVOICE_COLUMNS =
-  "id, number, client_id, client_name, issuer, items, total_bani, issued_on, due_on, status, sending_at, sent_at";
+  "id, number, client_id, client_name, issuer, items, total_bani, issued_on, due_on, status, sending_at, sent_at, uncertain_at";
 
 /**
  * Factura și PDF-ul ei. Fișierul se ia din bucket-ul privat; dacă lipsește, se face din copia

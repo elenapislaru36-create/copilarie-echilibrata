@@ -1,6 +1,6 @@
 import { formatDateTime } from "./datetime";
 import { escapeHtml } from "./escape-html";
-import { sendOutcome } from "./invoices";
+import { sendOutcome, type SendOutcome } from "./invoices";
 import { describeError } from "./log";
 import type { RequestInput } from "./requests";
 
@@ -64,11 +64,11 @@ export async function sendTelegramDocument(
   chatId: number,
   file: { bytes: Buffer; name: string },
   caption: string,
-): Promise<ReturnType<typeof sendOutcome>> {
+): Promise<SendOutcome> {
   const token = process.env.TELEGRAM_BOT_TOKEN;
   if (!token) {
     console.warn("[telegram] TELEGRAM_BOT_TOKEN lipsește; factura nu a fost trimisă.");
-    return "refused";
+    return "failed";
   }
 
   const body = new FormData();

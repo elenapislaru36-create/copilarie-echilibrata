@@ -50,6 +50,8 @@ create table if not exists public.invoices (
   -- sending_at completat fără sent_at = trimitere în curs sau cu rezultat nesigur
   sending_at timestamptz,
   sent_at timestamptz,
+  -- o încercare mai veche cu rezultat nesigur: nu se șterge la un refuz, ca retrimiterea să ceară în continuare confirmare
+  uncertain_at timestamptz,
   constraint invoices_due_after_issue check (due_on >= issued_on),
   constraint invoices_paid_at_check check ((status = 'paid') = (paid_at is not null))
 );
@@ -214,11 +216,14 @@ begin
   select * into v_invoice from public.invoices where id = p_id for update;
   if not found then return 'not_found'; end if;
   if v_invoice.sending_at > now() - interval '60 seconds' then return 'busy'; end if;
-  if (v_invoice.sending_at is not null or v_invoice.sent_at is not null) and p_again is not true then
+  if (v_invoice.sending_at is not null or v_invoice.sent_at is not null or v_invoice.uncertain_at is not null) and p_again is not true then
     return 'confirm';
   end if;
 
-  update public.invoices set sending_at = now() where id = p_id;
+  -- Rezervarea veche rămasă fără răspuns devine încercare nesigură.
+  update public.invoices
+  set sending_at = now(), uncertain_at = coalesce(v_invoice.sending_at, v_invoice.uncertain_at)
+  where id = p_id;
   return 'ok';
 end $$;
 
@@ -231,7 +236,9 @@ begin
     raise exception 'Doar administratorul poate trimite facturi.' using errcode = '42501';
   end if;
   update public.invoices
-  set sending_at = null, sent_at = case when p_ok then now() else sent_at end
+  set sending_at = null,
+      sent_at = case when p_ok then now() else sent_at end,
+      uncertain_at = case when p_ok then null else uncertain_at end
   where id = p_id and sending_at is not null and p_ok is not null;
 end $$;
 
