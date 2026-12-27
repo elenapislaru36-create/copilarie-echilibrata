@@ -29,6 +29,7 @@ Exact paths, routes and exports: `routes.md`, `pages.md` and `exports.md` in thi
 | CRM ↔ Claude (MCP) | `lib/mcp-server.ts` (tools), `lib/mcp-auth.ts` (token), `lib/mcp-format.ts` (what leaves the CRM) | `POST /api/mcp` | „MCP” badge in the client's stage history |
 | Invoices (PDF) | `lib/invoices.ts` (amounts, limits), `lib/invoice-pdf.ts` (pdfkit, fonts in `assets/fonts`), `lib/invoice-store.ts`, `app/admin/crm/facturi/actions.ts`, `supabase/facturi.sql` | `/admin/facturi`, `/admin/crm/[id]`, `GET /api/facturi/[id]` (admin session) | `InvoiceForm`, `InvoiceList`, `InvoiceSettingsForm`, `ServicesForm` |
 | Illustrations | `lib/image-generation.ts` (Pollinations; daily limit) | `POST /api/tg/imagine` (`maxDuration` 120 s) | `components/MiniAppImages.tsx` |
+| Ad images (MCP) | `scripts/mcp-creative.mjs` (local stdio server: illustration + composition), `scripts/creative/reguli.mjs` (pure rules) | started by Claude Code, not part of the site | images in `creative/` |
 
 ## Entry points
 
@@ -60,4 +61,4 @@ Exact paths, routes and exports: `routes.md`, `pages.md` and `exports.md` in thi
 - **New endpoint:** `app/api/<name>/route.ts` exporting `POST`/`GET`; put validation in `lib/`, and use the secret client only on the server.
 - **New admin mutation:** a server action in the matching `actions.ts`, with an admin check first, then `revalidatePath`.
 - **New table:** a new `supabase/<name>.sql` with `create table` and RLS policies, run by hand in the Supabase SQL editor; add its types and helpers in `lib/`.
-- **Tests:** there is no test framework yet; `npm run typecheck` is the only automatic check.
+- **Tests:** `lib/__tests__/` (`node:test`), run with `node --experimental-strip-types --test lib/__tests__/`; plus `npm run typecheck`.
