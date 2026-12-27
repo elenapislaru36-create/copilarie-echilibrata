@@ -105,31 +105,34 @@ export async function updateService(_prev: ServiceState, formData: FormData): Pr
 
 /* ───────────── Emiterea ───────────── */
 
-const CREATE_RESULTS = ["ok", "conflict", "settings", "client", "items", "service"] as const;
+const CREATE_RESULTS = ["ok", "conflict", "settings", "client", "items", "service", "price"] as const;
 export type CreateInvoiceResult = (typeof CREATE_RESULTS)[number] | "error";
 
 /**
  * `key` vine din formular și rămâne aceeași la reîncercare: baza de date nu face a doua factură.
- * Prețurile nu se primesc din browser.
+ * Prețurile nu se primesc din browser; `total` e suma văzută, doar pentru comparație.
  */
 export async function createInvoice(input: {
   key: string;
   clientId: string;
   items: { service_id: string; qty: number }[];
   dueDays: number;
+  total: number;
 }): Promise<{ result: CreateInvoiceResult; number?: string }> {
   const session = await requireAdmin();
-  const { key, clientId, dueDays } = input ?? {};
+  const { key, clientId, dueDays, total } = input ?? {};
   const items = parseInvoiceItems(input?.items);
   if (typeof key !== "string" || !UUID_PATTERN.test(key)) return { result: "error" };
   if (typeof clientId !== "string" || !UUID_PATTERN.test(clientId)) return { result: "client" };
   if (!items || !Number.isInteger(dueDays) || dueDays < 0 || dueDays > INVOICE_DUE_DAYS_MAX) return { result: "items" };
+  if (!Number.isSafeInteger(total) || total < 0) return { result: "price" };
 
   const { data, error } = await session.supabase.rpc("create_invoice", {
     p_key: key,
     p_client_id: clientId,
     p_items: items,
     p_due_days: dueDays,
+    p_expected_total: total,
   });
   const reply = data as { result?: string; number?: number } | null;
   const result = CREATE_RESULTS.find((value) => value === reply?.result);
@@ -159,7 +162,7 @@ export async function markInvoicePaid(id: string): Promise<{ result: "ok" | "err
 
 /* ───────────── Trimiterea în Telegram ───────────── */
 
-export type SendInvoiceResult = SendOutcome | "busy" | "confirm" | "no_telegram" | "error";
+export type SendInvoiceResult = SendOutcome | "busy" | "confirm" | "no_telegram" | "already_paid" | "error";
 
 export async function sendInvoice(id: string, again: boolean): Promise<{ result: SendInvoiceResult }> {
   const session = await requireAdmin();
@@ -188,6 +191,10 @@ export async function sendInvoice(id: string, again: boolean): Promise<{ result:
     if (claim === "busy" || claim === "confirm") {
       revalidatePath(`/admin/crm/${invoice.client_id}`);
       return { result: claim };
+    }
+    if (claim === "paid") {
+      revalidatePath(`/admin/crm/${invoice.client_id}`);
+      return { result: "already_paid" };
     }
     if (claim !== "ok") return { result: "error" };
 

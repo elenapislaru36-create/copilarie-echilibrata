@@ -363,7 +363,7 @@ export interface InvoicesCopy {
   > & {
     /** Șablon cu {number} */
     created: string;
-    errors: Record<"conflict" | "settings" | "client" | "items" | "service" | "error", string>;
+    errors: Record<"conflict" | "settings" | "client" | "items" | "service" | "price" | "error", string>;
   };
   list: Record<
     "empty" | "loadError" | "open" | "send" | "sendAgain" | "markPaid" | "working" | "noTelegram",
@@ -375,7 +375,7 @@ export interface InvoicesCopy {
     sentAt: string;
     uncertain: string;
     confirm: Record<"paid" | "again", { question: string; yes: string }> & { no: string };
-    errors: Record<"refused" | "failed" | "unknown" | "busy" | "confirm" | "no_telegram" | "error" | "paid", string>;
+    errors: Record<"refused" | "failed" | "unknown" | "busy" | "confirm" | "no_telegram" | "already_paid" | "error" | "paid", string>;
   };
   /** Textul de lângă PDF în Telegram: șabloane cu {number}, {issuer}, {total}, {due} */
   telegram: { caption: string; captionDemo: string };

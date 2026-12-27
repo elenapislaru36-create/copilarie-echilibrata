@@ -103,7 +103,7 @@ function InvoiceItem({
           <a className="btn btn--ghost btn--small" href={`/api/facturi/${invoice.id}`} target="_blank" rel="noopener">
             {copy.open}
           </a>
-          {hasTelegram && (
+          {hasTelegram && invoice.status === "unpaid" && (
             <button
               type="button"
               className="btn btn--ghost btn--small"

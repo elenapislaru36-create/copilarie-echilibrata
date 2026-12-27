@@ -66,6 +66,7 @@ export function InvoiceForm({
           clientId,
           items: lines.map((line) => ({ service_id: line.service_id, qty: Number(line.qty) })),
           dueDays: Number(days),
+          total,
         });
       } catch {
         reply = { result: "error" };

@@ -95,9 +95,10 @@ drop policy if exists "Admins can read invoices" on public.invoices;
 create policy "Admins can read invoices" on public.invoices
   for select to authenticated using ((select public.is_admin()));
 
--- 5. Emiterea. Întoarce { result, id?, number? }; result: ok | conflict | settings | client | items | service
+-- 5. Emiterea. Întoarce { result, id?, number? }; result: ok | conflict | settings | client | items | service | price
+--    p_expected_total = totalul văzut în formular, doar pentru comparație: suma o calculează baza.
 create or replace function public.create_invoice(
-  p_key uuid, p_client_id uuid, p_items jsonb, p_due_days integer
+  p_key uuid, p_client_id uuid, p_items jsonb, p_due_days integer, p_expected_total bigint
 )
 returns jsonb language plpgsql security definer set search_path = '' as $$
 declare
@@ -167,6 +168,10 @@ begin
   if v_items is null or jsonb_array_length(v_items) <> jsonb_array_length(p_items) then
     return jsonb_build_object('result', 'service');
   end if;
+  -- Prețul s-a schimbat după deschiderea formularului: nu emitem cu altă sumă decât cea văzută.
+  if v_total is distinct from p_expected_total then
+    return jsonb_build_object('result', 'price');
+  end if;
 
   insert into public.invoices
     (number, request_key, request, client_id, client_name, issuer, items, total_bani, issued_on, due_on)
@@ -203,7 +208,7 @@ begin
 end $$;
 
 -- 7. Trimiterea în Telegram: rezervarea dinainte și rezultatul de după.
---    ok | busy (altă trimitere pornită de sub 60 s) | confirm (trimisă deja sau rezultat nesigur) | not_found
+--    ok | busy (altă trimitere pornită de sub 60 s) | confirm (trimisă deja sau rezultat nesigur) | paid | not_found
 create or replace function public.claim_invoice_send(p_id uuid, p_again boolean)
 returns text language plpgsql security definer set search_path = '' as $$
 declare
@@ -215,6 +220,7 @@ begin
 
   select * into v_invoice from public.invoices where id = p_id for update;
   if not found then return 'not_found'; end if;
+  if v_invoice.status = 'paid' then return 'paid'; end if;
   if v_invoice.sending_at > now() - interval '60 seconds' then return 'busy'; end if;
   if (v_invoice.sending_at is not null or v_invoice.sent_at is not null or v_invoice.uncertain_at is not null) and p_again is not true then
     return 'confirm';
@@ -243,13 +249,13 @@ begin
 end $$;
 
 revoke execute on function
-  public.create_invoice(uuid, uuid, jsonb, integer),
+  public.create_invoice(uuid, uuid, jsonb, integer, bigint),
   public.mark_invoice_paid(uuid),
   public.claim_invoice_send(uuid, boolean),
   public.finish_invoice_send(uuid, boolean)
 from public, anon, authenticated;
 grant execute on function
-  public.create_invoice(uuid, uuid, jsonb, integer),
+  public.create_invoice(uuid, uuid, jsonb, integer, bigint),
   public.mark_invoice_paid(uuid),
   public.claim_invoice_send(uuid, boolean),
   public.finish_invoice_send(uuid, boolean)

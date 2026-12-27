@@ -80,6 +80,7 @@ describe("printableName", () => {
   test("emoji și scrierile pe care fontul nu le are nu lasă pătrățele goale", () => {
     assert.equal(printableName("Ana 🌸 Popescu ❤️"), "Ana Popescu");
     assert.equal(printableName("王 Ana"), "Ana");
+    assert.equal(printableName("Ana\u00a0Popescu\tMaria"), "Ana Popescu Maria");
     assert.equal(printableName("🌸🌸"), "Client");
   });
 });

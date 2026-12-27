@@ -87,6 +87,7 @@ export function formatDay(day: string): string {
 export function printableName(name: string): string {
   const text = name
     .normalize("NFC")
+    .replace(/\s+/g, " ")
     .replace(/[^\p{Script=Latin}\p{Script=Cyrillic}\p{Script=Greek}\u0300-\u036f\x20-\x7e\u2010-\u2019\u201c-\u201e]/gu, "")
     .replace(/\s+/g, " ")
     .trim();
