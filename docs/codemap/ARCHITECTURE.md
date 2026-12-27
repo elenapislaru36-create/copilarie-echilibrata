@@ -27,6 +27,7 @@ Exact paths, routes and exports: `routes.md`, `pages.md` and `exports.md` in thi
 | Paper questionnaires → CRM | `lib/documents.ts`, `lib/document-recognition.ts` (Gemini, else Claude), `app/admin/crm/document/actions.ts` | `/admin/crm/document` | `components/admin/DocumentUpload.tsx` |
 | Telegram Mini App | `lib/miniapp.ts` (shared types), `lib/miniapp-server.ts`, `lib/telegram-webapp.ts` (initData signature) | `/tg`, `POST /api/tg/sesiune`, `/api/tg/cerere`, `/api/tg/imagine`, `/api/tg/setup` | `components/MiniApp.tsx`, `MiniAppImages.tsx` |
 | CRM ↔ Claude (MCP) | `lib/mcp-server.ts` (tools), `lib/mcp-auth.ts` (token), `lib/mcp-format.ts` (what leaves the CRM) | `POST /api/mcp` | „MCP” badge in the client's stage history |
+| Invoices (PDF) | `lib/invoices.ts` (amounts, limits), `lib/invoice-pdf.ts` (pdfkit, fonts in `assets/fonts`), `lib/invoice-store.ts`, `app/admin/crm/facturi/actions.ts`, `supabase/facturi.sql` | `/admin/facturi`, `/admin/crm/[id]`, `GET /api/facturi/[id]` (admin session) | `InvoiceForm`, `InvoiceList`, `InvoiceSettingsForm`, `ServicesForm` |
 | Illustrations | `lib/image-generation.ts` (Pollinations; daily limit) | `POST /api/tg/imagine` (`maxDuration` 120 s) | `components/MiniAppImages.tsx` |
 
 ## Entry points

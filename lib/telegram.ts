@@ -1,5 +1,6 @@
 import { formatDateTime } from "./datetime";
 import { escapeHtml } from "./escape-html";
+import { sendOutcome, type SendOutcome } from "./invoices";
 import { describeError } from "./log";
 import type { RequestInput } from "./requests";
 
@@ -52,5 +53,41 @@ export async function sendTelegramMessage(text: string): Promise<boolean> {
   } catch (error) {
     console.error("[telegram] Eroare la trimitere:", describeError(error));
     return false;
+  }
+}
+
+/**
+ * Trimite un fișier PDF unui utilizator al botului. `chatId` = id-ul Telegram al clientului, citit pe server.
+ * Întoarce „unknown” când nu știm dacă a ajuns (timp expirat, răspuns neclar): atunci nu se retrimite singur.
+ */
+export async function sendTelegramDocument(
+  chatId: number,
+  file: { bytes: Buffer; name: string },
+  caption: string,
+): Promise<SendOutcome> {
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  if (!token) {
+    console.warn("[telegram] TELEGRAM_BOT_TOKEN lipsește; factura nu a fost trimisă.");
+    return "failed";
+  }
+
+  const body = new FormData();
+  body.set("chat_id", String(chatId));
+  body.set("caption", caption);
+  body.set("document", new Blob([new Uint8Array(file.bytes)], { type: "application/pdf" }), file.name);
+
+  try {
+    const response = await fetch(`https://api.telegram.org/bot${token}/sendDocument`, {
+      method: "POST",
+      body,
+      signal: AbortSignal.timeout(15_000),
+    });
+    const reply = (await response.json().catch(() => null)) as { ok?: boolean; description?: string } | null;
+    const outcome = sendOutcome({ status: response.status, ok: reply?.ok === true });
+    if (outcome !== "sent") console.error("[telegram] Factura nu a fost confirmată:", response.status, reply?.description ?? "");
+    return outcome;
+  } catch (error) {
+    console.error("[telegram] Eroare la trimiterea facturii:", describeError(error));
+    return sendOutcome(null);
   }
 }

@@ -2756,3 +2756,131 @@ a.chip {
   border-radius: 12px;
   background: var(--sand);
 }
+
+/* ─────────────────────────── Facturi ─────────────────────────── */
+.invoice-settings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  align-items: start;
+  gap: 20px;
+}
+.invoice-settings h2 {
+  font-size: 1.3rem;
+}
+.invoice-settings h3 {
+  font-size: 1.05rem;
+}
+.invoice-services,
+.invoice-list {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.invoice-service {
+  display: grid;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--line);
+}
+.invoice-service[data-active="false"] .invoice-service__fields {
+  opacity: 0.6;
+}
+.invoice-service__fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 130px;
+  gap: 10px;
+}
+.invoice-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.invoice-check input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  accent-color: var(--sage-dark);
+}
+.invoice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.invoice-item {
+  display: grid;
+  gap: 8px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+}
+.invoice-item__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  font-variant-numeric: tabular-nums;
+}
+.invoice-status {
+  padding: 3px 11px;
+  border-radius: 999px;
+  background: var(--honey-soft);
+  color: var(--honey-dark);
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+.invoice-status[data-status="paid"] {
+  background: var(--sage-soft);
+  color: var(--sage-dark);
+}
+.invoice-form,
+.invoice-form fieldset {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.invoice-form form {
+  width: 100%;
+}
+.invoice-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 100px auto;
+  align-items: end;
+  gap: 10px;
+  width: 100%;
+}
+.invoice-line select {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1.5px solid var(--sand-2);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+}
+.invoice-line select:focus {
+  outline: none;
+  border-color: var(--sage);
+  box-shadow: 0 0 0 4px rgba(126, 156, 122, 0.22);
+}
+.invoice-days {
+  max-width: 200px;
+}
+.invoice-total {
+  font-size: 1.1rem;
+}
+@media (max-width: 560px) {
+  .invoice-line {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .invoice-line .field:first-child {
+    grid-column: 1 / -1;
+  }
+}

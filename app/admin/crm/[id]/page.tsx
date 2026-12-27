@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AdminShell } from "@/components/admin/AdminShell";
+import { InvoiceForm } from "@/components/admin/InvoiceForm";
+import { InvoiceList, type InvoiceListItem } from "@/components/admin/InvoiceList";
 import { NotesForm } from "@/components/admin/NotesForm";
 import { StageMoveForm } from "@/components/admin/StageMoveForm";
 import { getAdminSession } from "@/lib/admin-auth";
@@ -10,6 +12,7 @@ import { formatDateTime } from "@/lib/datetime";
 import { DOCUMENT_BUCKET } from "@/lib/documents";
 import { format } from "@/lib/format";
 import { defaultLocale, getDictionary } from "@/lib/i18n";
+import type { ServiceRow } from "@/lib/invoices";
 import { describeError } from "@/lib/log";
 
 export const metadata: Metadata = { title: getDictionary(defaultLocale).admin.crm.metaTitle };
@@ -19,7 +22,7 @@ const DOCUMENT_LINK_SECONDS = 5 * 60;
 
 export default async function CrmClientPage({ params }: { params: Promise<{ id: string }> }) {
   const { meta, admin } = getDictionary(defaultLocale);
-  const { crm } = admin;
+  const { crm, invoices: invoiceCopy } = admin;
   const session = await getAdminSession();
   if (session.status !== "admin") redirect("/admin/login");
 
@@ -30,9 +33,9 @@ export default async function CrmClientPage({ params }: { params: Promise<{ id: 
     ? await Promise.all([
         session.supabase
           .from("clients")
-          .select("id, created_at, updated_at, name, phone, source, stage, message, notes, request_id, telegram_username")
+          .select("id, created_at, updated_at, name, phone, source, stage, message, notes, request_id, telegram_username, telegram_user_id")
           .eq("id", id)
-          .maybeSingle<ClientRow>(),
+          .maybeSingle<ClientRow & { telegram_user_id: number | null }>(),
         session.supabase
           .from("client_stage_events")
           .select("id, from_stage, to_stage, changed_at, via")
@@ -62,6 +65,27 @@ export default async function CrmClientPage({ params }: { params: Promise<{ id: 
       documentLink = { url: signed?.signedUrl ?? null, name: documentRow.original_name };
     }
   }
+
+  // Facturile clientului, serviciile active și dacă datele emitentului sunt completate.
+  const [invoices, services, issuer] = client
+    ? await Promise.all([
+        session.supabase
+          .from("invoices")
+          .select("id, number, total_bani, issued_on, due_on, status, sending_at, sent_at, uncertain_at")
+          .eq("client_id", client.id)
+          .order("number", { ascending: false })
+          .returns<InvoiceListItem[]>(),
+        session.supabase
+          .from("services")
+          .select("id, name, price_bani, active")
+          .eq("active", true)
+          .order("name")
+          .returns<ServiceRow[]>(),
+        session.supabase.from("invoice_settings").select("issuer_name").maybeSingle<{ issuer_name: string }>(),
+      ])
+    : [null, null, null];
+  const invoiceError = invoices?.error ?? services?.error ?? issuer?.error;
+  if (invoiceError) console.error("[facturi] Eroare la citirea facturilor:", describeError(invoiceError));
 
   return (
     <AdminShell siteName={meta.siteName} copy={admin} userEmail={session.user.email} active="crm">
@@ -154,6 +178,29 @@ export default async function CrmClientPage({ params }: { params: Promise<{ id: 
               copy={crm.move}
               savedText={crm.card.stageSaved}
             />
+          </div>
+
+          <div className="crm-section">
+            <h2 className="admin-detail__label">{invoiceCopy.form.title}</h2>
+            {invoices?.data && services?.data && issuer?.data ? (
+              <>
+                <InvoiceList
+                  invoices={invoices.data}
+                  hasTelegram={client.telegram_user_id !== null}
+                  copy={invoiceCopy.list}
+                />
+                <InvoiceForm
+                  clientId={client.id}
+                  services={services.data}
+                  ready={issuer.data.issuer_name !== ""}
+                  copy={invoiceCopy.form}
+                />
+              </>
+            ) : (
+              <p className="form-alert" role="alert">
+                {invoiceCopy.list.loadError}
+              </p>
+            )}
           </div>
 
           <div className="crm-section">
