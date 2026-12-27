@@ -31,6 +31,10 @@ supabase/.branches/
 .claude/*
 !.claude/hooks/
 !.claude/settings.json
+# agenții intră în git doar numiți explicit (repository-ul e public)
+!.claude/agents/
+.claude/agents/*
+!.claude/agents/paznicul-site-ului.md
 
 # misc
 .DS_Store
