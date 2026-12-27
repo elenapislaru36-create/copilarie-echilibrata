@@ -3,7 +3,7 @@ import { signOut } from "@/app/admin/actions";
 import type { AdminCopy } from "@/content/types";
 import { BrandMark } from "../BrandMark";
 
-export type AdminSection = "crm" | "requests";
+export type AdminSection = "crm" | "requests" | "invoices";
 
 export function AdminShell({
   siteName,
@@ -22,6 +22,7 @@ export function AdminShell({
   const sections: { key: AdminSection; href: string; label: string }[] = [
     { key: "crm", href: "/admin/crm", label: copy.nav.crm },
     { key: "requests", href: "/admin", label: copy.nav.requests },
+    { key: "invoices", href: "/admin/facturi", label: copy.nav.invoices },
   ];
 
   return (

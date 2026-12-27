@@ -4,7 +4,7 @@
 ## 🧩 Project
 - **What it is:** „Copilărie echilibrată”: a Romanian landing page about raising children 3–15 years old by age stage, plus a request form, an admin panel with a CRM (paper questionnaire recognition) and a Telegram Mini App (`/tg`)
 - **Stack:** TypeScript, Next.js 16 (App Router), React 19, plain CSS (`app/globals.css`); Node ≥ 20.9
-- **DB:** Postgres (Supabase) with RLS: tables `requests`, `admins`, `clients`, `client_stage_events`, `client_documents`, `image_generations`; Storage buckets `documente`, `ilustratii`; SQL in `supabase/*.sql` (applied by hand, no migrations folder)
+- **DB:** Postgres (Supabase) with RLS: tables `requests`, `admins`, `clients`, `client_stage_events`, `client_documents`, `image_generations`, `services`, `invoice_settings`, `invoices` (written only through `create_invoice`, `mark_invoice_paid`, `*_invoice_send`, `supabase/facturi.sql`); Storage buckets `documente`, `ilustratii`, `facturi`; SQL in `supabase/*.sql` (applied by hand, no migrations folder)
 - **Deploy:** Vercel (Git integration, no `vercel.json`; env vars in Vercel settings, locally `.env.local`) · prod branch `main`
 - **Commands:** tests none (no test framework) · types `npm run typecheck` · dev `npm run dev` · build `npm run build`
 - **Where things live:** pages `app/` (`/`, `/admin/**`, `/tg`); API `app/api/cereri`, `app/api/tg/*` (POST route handlers); admin server actions `app/admin/actions.ts`; shared logic `lib/` (Supabase clients `lib/supabase/`, Telegram `lib/telegram*.ts`, AI: `lib/document-recognition.ts` Gemini/Claude, `lib/image-generation.ts` Pollinations); UI `components/` (`components/admin/`); texts `content/ro/`

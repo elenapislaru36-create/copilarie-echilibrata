@@ -1,6 +1,7 @@
 import type { IconName } from "@/components/Icon";
 import type { ClientSource, ClientStage } from "@/lib/crm";
 import type { QuestionnaireField } from "@/lib/documents";
+import type { IssuerField } from "@/lib/invoices";
 import type { MiniAppAge, MiniAppImageStyle, MiniAppTopic } from "@/lib/miniapp";
 import type { FieldErrorCode, RequestField, RequestStatus } from "@/lib/requests";
 
@@ -313,8 +314,71 @@ export interface AdminCopy {
     call: string;
     notFound: string;
   };
-  nav: { label: string; crm: string; requests: string };
+  nav: { label: string; crm: string; requests: string; invoices: string };
+  invoices: InvoicesCopy;
   crm: CrmCopy;
+}
+
+/** Facturile: /admin/facturi și cardul clientului */
+export interface InvoicesCopy {
+  metaTitle: string;
+  title: string;
+  lead: string;
+  loadError: string;
+  services: Record<
+    | "title"
+    | "lead"
+    | "empty"
+    | "name"
+    | "price"
+    | "save"
+    | "saving"
+    | "addTitle"
+    | "add"
+    | "deactivate"
+    | "activate"
+    | "inactive",
+    string
+  > & { errors: Record<"name" | "price" | "error", string> };
+  issuer: Record<"title" | "lead" | "demo" | "save" | "saving" | "saved", string> & {
+    fields: Record<IssuerField, string>;
+    errors: Record<"incomplete" | "error", string>;
+  };
+  form: Record<
+    | "title"
+    | "open"
+    | "notReady"
+    | "openSettings"
+    | "service"
+    | "choose"
+    | "qty"
+    | "addLine"
+    | "remove"
+    | "days"
+    | "total"
+    | "submit"
+    | "submitting"
+    | "cancel",
+    string
+  > & {
+    /** Șablon cu {number} */
+    created: string;
+    errors: Record<"conflict" | "settings" | "client" | "items" | "service" | "error", string>;
+  };
+  list: Record<
+    "empty" | "loadError" | "open" | "send" | "sendAgain" | "markPaid" | "working" | "noTelegram",
+    string
+  > & {
+    status: Record<"unpaid" | "paid", string>;
+    /** Șablon cu {issued} și {due}; următoarele două, cu {date} */
+    dates: string;
+    sentAt: string;
+    uncertain: string;
+    confirm: Record<"paid" | "again", { question: string; yes: string }> & { no: string };
+    errors: Record<"refused" | "unknown" | "busy" | "confirm" | "no_telegram" | "error" | "paid", string>;
+  };
+  /** Textul de lângă PDF în Telegram: șabloane cu {number}, {issuer}, {total}, {due} */
+  telegram: { caption: string; captionDemo: string };
 }
 
 export interface CrmCopy {
