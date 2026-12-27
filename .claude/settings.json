@@ -1,4 +1,7 @@
 {
+  "permissions": {
+    "ask": ["mcp__copilarie-crm__muta_client"]
+  },
   "hooks": {
     "PreToolUse": [
       {

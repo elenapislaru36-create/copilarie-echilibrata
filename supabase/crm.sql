@@ -1,6 +1,7 @@
 -- CRM („Copilărie echilibrată”): clienții pe etapele pâlniei, cu istoria mutărilor.
 -- Se rulează DUPĂ schema.sql, o singură dată: SQL Editor → New query → lipiți tot → Run.
 -- Poate fi rulat din nou fără să strice datele (create if not exists / or replace).
+-- După o rulare din nou, rulați din nou și mcp.sql: altfel dispare eticheta „MCP” din istorie.
 
 -- 1. Etapele pâlniei și sursele clienților
 do $$ begin

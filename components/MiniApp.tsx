@@ -284,6 +284,7 @@ export function MiniApp({ copy }: { copy: MiniAppCopy }) {
               <button type="submit" className="btn btn--primary tg-form__submit" disabled={sending}>
                 {sending ? copy.submitting : copy.submit}
               </button>
+              <p className="request__privacy">{copy.privacy}</p>
             </form>
           )}
 

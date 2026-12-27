@@ -26,6 +26,7 @@ Exact paths, routes and exports: `routes.md`, `pages.md` and `exports.md` in thi
 | Admin: CRM | `lib/crm.ts` (stages, sources), `app/admin/crm/actions.ts` | `/admin/crm`, `/admin/crm/[id]`, `/admin/crm/nou` | `AddClientForm`, `StageMoveForm`, `NotesForm` |
 | Paper questionnaires → CRM | `lib/documents.ts`, `lib/document-recognition.ts` (Gemini, else Claude), `app/admin/crm/document/actions.ts` | `/admin/crm/document` | `components/admin/DocumentUpload.tsx` |
 | Telegram Mini App | `lib/miniapp.ts` (shared types), `lib/miniapp-server.ts`, `lib/telegram-webapp.ts` (initData signature) | `/tg`, `POST /api/tg/sesiune`, `/api/tg/cerere`, `/api/tg/imagine`, `/api/tg/setup` | `components/MiniApp.tsx`, `MiniAppImages.tsx` |
+| CRM ↔ Claude (MCP) | `lib/mcp-server.ts` (tools), `lib/mcp-auth.ts` (token), `lib/mcp-format.ts` (what leaves the CRM) | `POST /api/mcp` | „MCP” badge in the client's stage history |
 | Illustrations | `lib/image-generation.ts` (Pollinations; daily limit) | `POST /api/tg/imagine` (`maxDuration` 120 s) | `components/MiniAppImages.tsx` |
 
 ## Entry points
@@ -45,7 +46,7 @@ Exact paths, routes and exports: `routes.md`, `pages.md` and `exports.md` in thi
 
 ## Cross-cutting patterns
 
-- **Authorization:** admin = a Supabase Auth user with a row in `admins` (checked on the server in `getAdminSession`) plus RLS in the database. Mini App = Telegram `initData` HMAC check on the server; data is read with the secret key and filtered by `telegram_user_id`.
+- **Authorization:** admin = a Supabase Auth user with a row in `admins` (checked on the server in `getAdminSession`) plus RLS in the database. Mini App = Telegram `initData` HMAC check on the server; data is read with the secret key and filtered by `telegram_user_id`. `/api/mcp` = Bearer `MCP_TOKEN` (`lib/mcp-auth.ts`), reads and moves clients only through the `mcp_*` database functions (`supabase/mcp.sql`: clients since `mcp_settings.visible_from`, no paper questionnaires).
 - **Secrets:** only in Vercel env vars and the local `.env.local`. Files that use keys are server-only and say so in their header comment.
 - **Validation:** shared functions in `lib/` run on both sides; the server never trusts the browser.
 - **Errors toward external services** (Telegram, AI): return `false`/`null` instead of throwing, so the main action still succeeds.

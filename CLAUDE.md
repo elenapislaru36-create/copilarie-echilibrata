@@ -9,7 +9,7 @@
 - **Commands:** tests none (no test framework) · types `npm run typecheck` · dev `npm run dev` · build `npm run build`
 - **Where things live:** pages `app/` (`/`, `/admin/**`, `/tg`); API `app/api/cereri`, `app/api/tg/*` (POST route handlers); admin server actions `app/admin/actions.ts`; shared logic `lib/` (Supabase clients `lib/supabase/`, Telegram `lib/telegram*.ts`, AI: `lib/document-recognition.ts` Gemini/Claude, `lib/image-generation.ts` Pollinations); UI `components/` (`components/admin/`); texts `content/ro/`
 - **i18n:** Romanian only (`content/ro/`, `lib/i18n.ts`); English planned next
-- **Access control:** public site and form; `/admin` = Supabase Auth user listed in `admins` (`lib/admin-auth.ts`, `proxy.ts` refreshes the session) + RLS; `/tg` and `/api/tg/*` = Telegram user verified by `initData` signature (`lib/telegram-webapp.ts`), server reads with the secret key filtered by `telegram_user_id`
+- **Access control:** public site and form; `/admin` = Supabase Auth user listed in `admins` (`lib/admin-auth.ts`, `proxy.ts` refreshes the session) + RLS; `/tg` and `/api/tg/*` = Telegram user verified by `initData` signature (`lib/telegram-webapp.ts`), server reads with the secret key filtered by `telegram_user_id`; `/api/mcp` = Bearer `MCP_TOKEN` (`lib/mcp-auth.ts`), reads and moves clients only through the `mcp_*` database functions (`supabase/mcp.sql`: clients since `mcp_settings.visible_from`, no paper questionnaires)
 <!-- vibe-flow:project:end -->
 
 <!-- vibe-flow:begin v1.9.3 -->

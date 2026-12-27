@@ -361,6 +361,9 @@ export interface CrmCopy {
     documentError: string;
     history: string;
     historyCreated: string;
+    /** Eticheta mutărilor făcute prin Claude (serverul MCP) și explicația ei */
+    historyMcp: string;
+    historyMcpHint: string;
     historyEmpty: string;
     notFound: string;
   };
@@ -372,6 +375,7 @@ export interface CrmCopy {
     phoneHint: string;
     notes: string;
     notesHint: string;
+    aiNote: string;
     submit: string;
     submitting: string;
     errorSummary: string;
@@ -449,6 +453,7 @@ export interface MiniAppCopy {
   comment: { label: string; placeholder: string };
   submit: string;
   submitting: string;
+  privacy: string;
   errors: {
     age: string;
     topic: string;
