@@ -184,7 +184,9 @@ export const ui: UiCopy = {
     },
     problems: {
       microphone: "Microfonul nu este disponibil. Permiteți-l în browser sau folosiți formularul.",
-      connection: "Asistentul nu este disponibil acum. Încercați mai târziu sau folosiți formularul.",
+      browser: "Asistentul vocal nu funcționează în acest browser. Folosiți formularul sau deschideți site-ul în Chrome.",
+      timeLimit: "Convorbirea s-a încheiat: durează cel mult 3 minute. Puteți porni alta sau folosi formularul.",
+      connection: "Asistentul nu este disponibil acum. Reîncărcați pagina și încercați din nou sau folosiți formularul.",
     },
     privacy:
       "Vorbiți cu un asistent automat. Vocea și textul convorbirii sunt prelucrate de ElevenLabs, un serviciu extern; transcrierea se păstrează 30 de zile, înregistrarea audio nu. Dacă lăsați o cerere, o vede echipa noastră, în panoul de administrare și în Telegram. Asistentul AI Claude (Anthropic) primește doar numele scurtat, ultimele 3 cifre ale telefonului, data, sursa și etapa. Vă rugăm să nu spuneți numele copilului sau diagnostice. Preferați în scris?",

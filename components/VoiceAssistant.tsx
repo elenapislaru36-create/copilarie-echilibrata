@@ -8,7 +8,7 @@ import { Icon } from "./Icon";
 
 type Session = Awaited<ReturnType<typeof Conversation.startSession>>;
 type Status = "idle" | "connecting" | "listening" | "speaking";
-type Problem = "microphone" | "connection";
+type Problem = keyof UiCopy["voice"]["problems"];
 
 /** Derulează pagina la secțiunea cerută. Agentul citește răspunsul și îl spune părintelui. */
 function showSection(value: unknown, copy: UiCopy["voice"]): string {
@@ -57,6 +57,12 @@ export function VoiceAssistant({ agentId, copy }: { agentId: string; copy: UiCop
     const mine = ++attempt.current;
     const isCurrent = () => attempt.current === mine;
     setProblem(null);
+    // Fără „sampleRate” (de exemplu în Firefox) sunetul nu pornește, dar conexiunea ar consuma
+    // una dintre convorbirile zilei. Verificăm înainte să ne conectăm.
+    if (!navigator.mediaDevices?.getSupportedConstraints().sampleRate) {
+      setProblem("browser");
+      return;
+    }
     setStatus("connecting");
 
     try {
@@ -71,7 +77,7 @@ export function VoiceAssistant({ agentId, copy }: { agentId: string; copy: UiCop
           audioConcatProcessor: "/voce/audioConcatProcessor.js",
         },
         // Browserele fără „sampleRate” ar descărca un modul de pe alt site. Nu îl permitem:
-        // acolo pornirea dă eroare, iar panoul trimite la formular.
+        // acolo pornirea dă eroare, iar panoul propune reîncărcarea paginii sau formularul.
         libsampleratePath: "/voce/indisponibil.js",
         clientTools: {
           arata_sectiunea: (parameters: { sectiune?: unknown }) => showSection(parameters?.sectiune, copy),
@@ -84,7 +90,10 @@ export function VoiceAssistant({ agentId, copy }: { agentId: string; copy: UiCop
           attempt.current += 1;
           session.current = null;
           setStatus("idle");
-          if (details.reason === "error") setProblem("connection");
+          if (details.reason === "error") {
+            const timeUp = details.context.type === "max_duration_exceeded";
+            setProblem(timeUp ? "timeLimit" : "connection");
+          }
         },
       });
       if (!isCurrent()) {

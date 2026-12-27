@@ -255,7 +255,7 @@ export interface UiCopy {
     stop: string;
     close: string;
     status: Record<"connecting" | "listening" | "speaking", string>;
-    problems: Record<"microphone" | "connection", string>;
+    problems: Record<"microphone" | "browser" | "timeLimit" | "connection", string>;
     privacy: string;
     formLink: string;
     /** Ce răspunde unealta „arata_sectiunea”. Șablon: {section} se înlocuiește. */
