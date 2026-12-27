@@ -180,6 +180,7 @@ export const admin: AdminCopy = {
       manual: "Manual",
       telegram: "Telegram",
       document: "Document",
+      voice: "Voce",
     },
     board: {
       title: "Pâlnia de clienți",

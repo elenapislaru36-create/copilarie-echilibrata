@@ -4,6 +4,7 @@ import { faq } from "./faq";
 import { miniApp } from "./miniapp";
 import { admin } from "./admin";
 import { principles } from "./principles";
+import { services } from "./services";
 import { sources } from "./sources";
 import { stages } from "./stages";
 import { ui } from "./ui";
@@ -20,6 +21,7 @@ export const ro: Dictionary = {
   stages,
   categories,
   principles,
+  services,
   faq,
   sources,
   admin,

@@ -6,7 +6,7 @@
 export const CLIENT_STAGES = ["new", "contacted", "scheduled", "paid", "lost"] as const;
 export type ClientStage = (typeof CLIENT_STAGES)[number];
 
-export const CLIENT_SOURCES = ["site", "manual", "telegram", "document"] as const;
+export const CLIENT_SOURCES = ["site", "manual", "telegram", "document", "voice"] as const;
 export type ClientSource = (typeof CLIENT_SOURCES)[number];
 
 export function isClientStage(value: unknown): value is ClientStage {

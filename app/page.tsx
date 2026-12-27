@@ -8,13 +8,17 @@ import { Hero } from "@/components/Hero";
 import { Pillars } from "@/components/Pillars";
 import { Principles } from "@/components/Principles";
 import { RequestForm } from "@/components/RequestForm";
+import { Services } from "@/components/Services";
 import { Sources } from "@/components/Sources";
 import { StageExplorer } from "@/components/StageExplorer";
 import { StageProvider } from "@/components/StageProvider";
+import { VoiceAssistant } from "@/components/VoiceAssistant";
 import { defaultLocale, getDictionary } from "@/lib/i18n";
 
 export default function HomePage() {
-  const { meta, ui, stages, categories, principles, faq, sources } = getDictionary(defaultLocale);
+  const { meta, ui, stages, categories, principles, services, faq, sources } = getDictionary(defaultLocale);
+
+  const voiceAgentId = process.env.NEXT_PUBLIC_VOICE_AGENT_ID;
 
   return (
     <>
@@ -37,12 +41,14 @@ export default function HomePage() {
           <StageExplorer copy={ui.explorer} stages={stages} categories={categories} />
           <DailyChecklist copy={ui.checklist} stages={stages} />
         </StageProvider>
+        <Services copy={ui.services} services={services} />
         <Faq copy={ui.faq} items={faq} />
         <RequestForm copy={ui.request} />
         <Sources copy={ui.sources} items={sources} />
         <Disclaimer copy={ui.disclaimer} />
       </main>
       <Footer siteName={meta.siteName} copy={ui.footer} nav={ui.nav} stages={stages} />
+      {voiceAgentId && <VoiceAssistant agentId={voiceAgentId} copy={ui.voice} />}
     </>
   );
 }
