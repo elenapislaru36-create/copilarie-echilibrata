@@ -1,3 +1,4 @@
+import type { VoiceSection } from "@/lib/voice";
 import type { IconName } from "@/components/Icon";
 import type { ClientSource, ClientStage } from "@/lib/crm";
 import type { QuestionnaireField } from "@/lib/documents";
@@ -123,6 +124,13 @@ export interface Principle {
   text: string;
 }
 
+export interface ServiceItem {
+  icon: IconName;
+  title: string;
+  price: string;
+  text: string;
+}
+
 export interface FaqItem {
   question: string;
   answer: string[];
@@ -174,6 +182,7 @@ export interface UiCopy {
   ageSelector: SectionCopy & { cta: string };
   pillars: SectionCopy & { cta: string };
   principles: SectionCopy;
+  services: SectionCopy & { cta: string };
   explorer: SectionCopy & {
     tabsLabel: string;
     filterLabel: string;
@@ -237,6 +246,20 @@ export interface UiCopy {
     success: { title: string; text: string; again: string };
     asideTitle: string;
     asidePoints: string[];
+  };
+  voice: {
+    open: string;
+    title: string;
+    lead: string;
+    start: string;
+    stop: string;
+    close: string;
+    status: Record<"connecting" | "listening" | "speaking", string>;
+    problems: Record<"microphone" | "connection", string>;
+    privacy: string;
+    formLink: string;
+    /** Ce răspunde unealta „arata_sectiunea”. Șablon: {section} se înlocuiește. */
+    tool: { opened: string; missing: string; sections: Record<VoiceSection, string> };
   };
   disclaimer: {
     title: string;
@@ -494,6 +517,7 @@ export interface Dictionary {
   stages: Stage[];
   categories: CategoryMeta[];
   principles: Principle[];
+  services: ServiceItem[];
   faq: FaqItem[];
   sources: SourceItem[];
   admin: AdminCopy;

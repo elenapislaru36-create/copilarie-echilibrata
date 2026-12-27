@@ -18,7 +18,7 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
-        // Protecții de bază ale browserului, pe toate paginile. Codul nu folosește camera, microfonul sau locația.
+        // Protecții de bază ale browserului, pe toate paginile. Codul nu folosește camera sau locația; microfonul, doar pe pagina principală (mai jos).
         source: "/:path*",
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },
@@ -26,6 +26,16 @@ const nextConfig: NextConfig = {
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
         ],
       },
+      // Asistentul vocal: microfonul e permis doar paginii principale și doar site-ului nostru.
+      // Regula stă după cea generală, ca să o înlocuiască.
+      ...(process.env.NEXT_PUBLIC_VOICE_AGENT_ID
+        ? [
+            {
+              source: "/",
+              headers: [{ key: "Permissions-Policy", value: "camera=(), microphone=(self), geolocation=()" }],
+            },
+          ]
+        : []),
       {
         // Panoul admin nu poate fi pus într-un iframe pe alt site (clickjacking), nici în browserele vechi.
         // Content-Security-Policy (inclusiv frame-ancestors) vine din proxy.ts, cu nonce, pe toate paginile.

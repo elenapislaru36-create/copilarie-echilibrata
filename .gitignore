@@ -7,6 +7,9 @@
 next-env.d.ts
 *.tsbuildinfo
 
+# fișierele audio ale asistentului vocal, copiate din node_modules înainte de dev și build
+/public/voce/
+
 # env (секреты Supabase и т.п. — только в .env.local / Vercel)
 # orice fișier .env (.env.production, .env.test, ...), în afară de modelul fără valori
 .env

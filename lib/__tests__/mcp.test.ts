@@ -4,29 +4,29 @@
  */
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { isMcpAuthorized } from "../mcp-auth.ts";
+import { isBearerAuthorized } from "../bearer-auth.ts";
 import { periodRange, searchQuery, shortName, toClientView } from "../mcp-format.ts";
 
-describe("isMcpAuthorized", () => {
+describe("isBearerAuthorized", () => {
   const secret = "a".repeat(32);
 
   test("tokenul corect trece", () => {
-    assert.equal(isMcpAuthorized(`Bearer ${secret}`, secret), true);
-    assert.equal(isMcpAuthorized(`bearer ${secret}`, secret), true);
+    assert.equal(isBearerAuthorized(`Bearer ${secret}`, secret), true);
+    assert.equal(isBearerAuthorized(`bearer ${secret}`, secret), true);
   });
 
   test("fără token, token greșit sau fără „Bearer” → refuz", () => {
     for (const header of [null, "", "Bearer", "Bearer ", secret, `Basic ${secret}`, `Bearer ${secret}x`, `Bearer ${"b".repeat(32)}`]) {
-      assert.equal(isMcpAuthorized(header, secret), false, String(header));
+      assert.equal(isBearerAuthorized(header, secret), false, String(header));
     }
   });
 
   test("variabila lipsă, goală sau scurtă → refuz, chiar dacă tokenul coincide", () => {
-    assert.equal(isMcpAuthorized("Bearer ", undefined), false);
-    assert.equal(isMcpAuthorized("Bearer undefined", undefined), false);
-    assert.equal(isMcpAuthorized("Bearer ", ""), false);
+    assert.equal(isBearerAuthorized("Bearer ", undefined), false);
+    assert.equal(isBearerAuthorized("Bearer undefined", undefined), false);
+    assert.equal(isBearerAuthorized("Bearer ", ""), false);
     const short = "a".repeat(31);
-    assert.equal(isMcpAuthorized(`Bearer ${short}`, short), false);
+    assert.equal(isBearerAuthorized(`Bearer ${short}`, short), false);
   });
 });
 

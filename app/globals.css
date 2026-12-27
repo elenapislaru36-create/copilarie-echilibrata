@@ -271,6 +271,7 @@ svg {
 }
 .nav a {
   padding: 8px 14px;
+  white-space: nowrap;
   border-radius: 999px;
   font-size: 0.95rem;
   font-weight: 700;
@@ -297,7 +298,7 @@ svg {
   cursor: pointer;
 }
 
-@media (max-width: 960px) {
+@media (max-width: 1100px) {
   .menu-toggle {
     display: inline-flex;
   }
@@ -2883,4 +2884,90 @@ a.chip {
   .invoice-line .field:first-child {
     grid-column: 1 / -1;
   }
+}
+
+/* ─────────────────────────── Servicii și prețuri ─────────────────────────── */
+.services {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 20px;
+  list-style: none;
+}
+.service {
+  padding: 26px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--cream);
+}
+.service h3 {
+  margin: 16px 0 4px;
+  font-size: 1.15rem;
+}
+.service p {
+  font-size: 0.97rem;
+  color: var(--ink-soft);
+}
+.service .service__price {
+  margin-bottom: 8px;
+  font-weight: 700;
+  color: var(--sage-dark);
+}
+.services__cta {
+  margin-top: 28px;
+  text-align: center;
+}
+
+/* ─────────────────────────── Asistentul vocal ─────────────────────────── */
+.voice-open,
+.voice {
+  position: fixed;
+  right: 20px;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  z-index: 60;
+}
+.voice {
+  display: grid;
+  gap: 14px;
+  width: min(360px, 100% - 40px);
+  max-height: calc(100dvh - var(--header-h) - 40px);
+  padding: 20px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+  box-shadow: var(--shadow);
+}
+.voice__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.voice__head h2 {
+  font-size: 1.15rem;
+}
+.voice__close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -8px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.voice__status {
+  font-size: 0.97rem;
+}
+.voice__status[data-status="listening"],
+.voice__status[data-status="speaking"] {
+  font-weight: 700;
+  color: var(--sage-dark);
+}
+.voice__privacy {
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
 }

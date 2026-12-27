@@ -11,6 +11,7 @@ export const ui: UiCopy = {
     { href: "#principii", label: "Principii" },
     { href: "#etape", label: "Etape" },
     { href: "#rutina", label: "Rutina zilnică" },
+    { href: "#servicii", label: "Prețuri" },
     { href: "#intrebari", label: "Întrebări" },
     { href: "#cerere", label: "Consultație" },
     { href: "#surse", label: "Surse" },
@@ -42,6 +43,12 @@ export const ui: UiCopy = {
     eyebrow: "Principii-cheie",
     title: "Ce ne ghidează, indiferent de vârstă",
     lead: "Câteva idei simple care contează mai mult decât orice regulă detaliată.",
+  },
+  services: {
+    eyebrow: "Servicii și prețuri",
+    title: "Cum vă putem ajuta",
+    lead: "Prima discuție este gratuită. Dacă aveți nevoie de mai mult, stabilim împreună o consultație.",
+    cta: "Lăsați o cerere",
   },
   explorer: {
     eyebrow: "Pe etape de vârstă",
@@ -162,6 +169,41 @@ export const ui: UiCopy = {
       "Primim cererea imediat și vă sunăm în zilele lucrătoare.",
       "Discutăm situația și reperele potrivite vârstei copilului.",
     ],
+  },
+  voice: {
+    open: "Vorbiți cu noi",
+    title: "Asistentul vocal",
+    lead: "Întrebați despre servicii și prețuri, cereți să vedeți o secțiune sau lăsați o cerere.",
+    start: "Porniți convorbirea",
+    stop: "Încheiați convorbirea",
+    close: "Închideți asistentul vocal",
+    status: {
+      connecting: "Se conectează… Permiteți microfonul dacă browserul întreabă.",
+      listening: "Vă ascult. Vorbiți liber.",
+      speaking: "Vorbește asistentul…",
+    },
+    problems: {
+      microphone: "Microfonul nu este disponibil. Permiteți-l în browser sau folosiți formularul.",
+      connection: "Asistentul nu este disponibil acum. Încercați mai târziu sau folosiți formularul.",
+    },
+    privacy:
+      "Vorbiți cu un asistent automat. Vocea și textul convorbirii sunt prelucrate de ElevenLabs, un serviciu extern; transcrierea se păstrează 30 de zile, înregistrarea audio nu. Dacă lăsați o cerere, o vede echipa noastră, în panoul de administrare și în Telegram. Asistentul AI Claude (Anthropic) primește doar numele scurtat, ultimele 3 cifre ale telefonului, data, sursa și etapa. Vă rugăm să nu spuneți numele copilului sau diagnostice. Preferați în scris?",
+    formLink: "Folosiți formularul",
+    tool: {
+      opened: "Am deschis secțiunea „{section}”. Pagina s-a derulat, convorbirea continuă.",
+      missing: "Secțiunea nu există pe site. Nu am deschis nimic.",
+      sections: {
+        servicii: "Servicii și prețuri",
+        varsta: "Câți ani are copilul",
+        piloni: "Cei 4 piloni",
+        principii: "Principii-cheie",
+        etape: "Repere pe etape de vârstă",
+        rutina: "Rutina zilnică",
+        intrebari: "Întrebări frecvente",
+        cerere: "Consultație și contact",
+        surse: "Surse",
+      },
+    },
   },
   disclaimer: {
     title: "O notă importantă",

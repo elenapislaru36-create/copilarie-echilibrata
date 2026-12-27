@@ -36,8 +36,10 @@ export function buildCsp(options: {
   path: string;
   isDev: boolean;
   imageOrigin: string | null;
+  /** Asistentul vocal e pornit (NEXT_PUBLIC_VOICE_AGENT_ID): pagina principală se poate conecta la ElevenLabs. */
+  voice?: boolean;
 }): string {
-  const { nonce, path, isDev, imageOrigin } = options;
+  const { nonce, path, isDev, imageOrigin, voice = false } = options;
   if (!NONCE_RE.test(nonce)) throw new Error("CSP: nonce invalid");
 
   const directives = [
@@ -48,7 +50,7 @@ export function buildCsp(options: {
     "style-src 'self' 'unsafe-inline'",
     `img-src 'self' blob: data:${imageOrigin ? ` ${imageOrigin}` : ""}`,
     "font-src 'self'",
-    `connect-src 'self'${isDev ? " ws:" : ""}`,
+    `connect-src 'self'${isDev ? " ws:" : ""}${voice && path === "/" ? " wss://api.elevenlabs.io" : ""}`,
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

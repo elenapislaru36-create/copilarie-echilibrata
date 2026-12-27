@@ -1,7 +1,8 @@
 import { createMcpHandler } from "@modelcontextprotocol/server";
 import { describeError } from "@/lib/log";
-import { isMcpAuthorized } from "@/lib/mcp-auth";
+import { isBearerAuthorized } from "@/lib/bearer-auth";
 import { createCrmMcpServer } from "@/lib/mcp-server";
+import { readBody } from "@/lib/read-body";
 
 /*
  * Serverul MCP: prin el Claude citește cererile din CRM și mută clienți pe altă etapă.
@@ -18,27 +19,14 @@ const refuse = (error: string, status: number, headers: Record<string, string> =
 const unauthorized = () => refuse("unauthorized", 401, { "WWW-Authenticate": "Bearer" });
 
 const isAuthorized = (request: Request) =>
-  isMcpAuthorized(request.headers.get("authorization"), process.env.MCP_TOKEN);
-
-/** Citește corpul cel mult până la limită; null dacă e mai mare. */
-async function readBody(request: Request): Promise<string | null> {
-  if (!request.body) return "";
-  const chunks: Uint8Array[] = [];
-  let size = 0;
-  for await (const chunk of request.body as unknown as AsyncIterable<Uint8Array>) {
-    size += chunk.byteLength;
-    if (size > MAX_BODY_BYTES) return null;
-    chunks.push(chunk);
-  }
-  return Buffer.concat(chunks).toString("utf8");
-}
+  isBearerAuthorized(request.headers.get("authorization"), process.env.MCP_TOKEN);
 
 export async function POST(request: Request) {
   // Tokenul se verifică înaintea oricărui alt lucru: fără el nu citim corpul și nu atingem baza.
   if (!isAuthorized(request)) return unauthorized();
 
   try {
-    const body = await readBody(request);
+    const body = await readBody(request, MAX_BODY_BYTES);
     if (body === null) return refuse("too_large", 413);
 
     const response = await handler.fetch(

@@ -21,6 +21,7 @@ export async function proxy(request: NextRequest) {
     path,
     isDev: process.env.NODE_ENV === "development",
     imageOrigin: cspOrigin(url),
+    voice: Boolean(process.env.NEXT_PUBLIC_VOICE_AGENT_ID),
   });
 
   // Răspunsul „mergi mai departe”: nonce-ul și CSP-ul în antetele cererii (pentru randare)
